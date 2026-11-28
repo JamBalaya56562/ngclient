@@ -94,7 +94,7 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 
 ### NGT-123 ShipTooltip の暫定パッチ撤去
 
-- **WAITING**（2026-11-28）。[メンテナのコメント](https://github.com/duplicati/ngclient/pull/847#issuecomment-7132582330)を受け、根本修正は [ShipUI #30](https://github.com/shipuicom/core/issues/30) で追跡する。ShipUI への修正提出は ShipUI の作業セッションで進める。
+- **WAITING**（2026-11-28）。[メンテナのコメント](https://github.com/duplicati/ngclient/pull/847#issuecomment-7132582330)を受け、根本修正は [ShipUI #30](https://github.com/shipuicom/core/issues/30) で追跡する。根本修正の PR は [ShipUI #31](https://github.com/shipuicom/core/pull/31)（2026-11-28 時点 OPEN）。
 - 着手条件は、修正を含む `@ship-ui/core` が npm に公開されていること。Issue のクローズや PR のマージだけでは着手せず、配布版に修正が入っていることを確認する。
 - 公開後、最新 ngclient main から別ブランチで `@ship-ui/core` と `bun.lock` を更新する。`package.json` の該当 `patchedDependencies` エントリと `patches/@ship-ui%2Fcore@0.23.5.patch` を削除する。Dockerfile のパッチコピーは、他のパッチが利用していなければ削除する。
 - `e2e/throttle-settings.spec.ts` の再ホバー回帰テストは残す。クリーンインストール、該当 Playwright テスト、本番ビルド、Docker 本番ビルドを通し、公開された修正版で再表示できることを確認してから ngclient 側のPRを作る。
@@ -104,6 +104,9 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 - 削除checkboxの既存アクセシビリティ名はNGT-005の監査対象。今回の実削除E2Eは既存テストと同じ節見出しでスコープした。名前の修正を同じPRに混ぜていない。
 
 ## その他の調査・保留
+
+- **NGT-129 `test/remote-log-download`**（6b8ce335、main `6542e0ba1` 直上、fork に push、PR 未）: Fixes duplicati/duplicati#3246（利用者の方針 11-28: 直っていても回帰テストが無ければテストを足して Issue を閉じる）。Download の 4 ページのうち、リモートログだけテストが無かった。`remote-log.component.spec.ts` に、サーバーが返したとおりの行を `duplicati-remote-log-backup-42-<時刻>.json` で保存することと、空なら押せないことを足した。検証済み（11-28、別ワークスペース `../ngclient-3246`、node_modules は ../ngclient へのジャンクション）: spec 17 件緑、保存を加工後の行に壊すと赤、prettier 済み。
+- **#908 の本文**（11-28、利用者の指示）: `Refs` を `Fixes duplicati/duplicati#6607` にした（#6607 の残りの最後の部分。報告者は AES に移った）。
 
 | ID             | 状態        | 次の判断                                                                                                                                                                                                                                |
 | -------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -186,7 +189,7 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 
 ## 運用
 
-- IDは固定・再利用しない。次の新規IDは**NGT-129**。
+- IDは固定・再利用しない。次の新規IDは**NGT-130**。
 - 状態: READY / INVESTIGATE / PR_OPEN / MERGED / BLOCKED / WAITING / DEFERRED。着手時はACTIVE・担当・日付・ブックマークを記録。
 - 最新mainから独立して実装し、triageを実装の親にしない。stack後段は前段merge後に公開。画像固定参照4本と別workspaceを維持。
 - 主張は検証済み／ドキュメント根拠／推測に分け、未確認は未検証と明記。過去の試験を現在SHAで再実行したと書かない。
