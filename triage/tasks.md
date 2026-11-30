@@ -142,19 +142,19 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 
 ## NGT-007 Signal Forms
 
-**検証済み（2026-11-20の棚卸し）**。upstream `main` は `df293df38ed6e01a6d7f33463756ea9f6175f264`。`jj file search -r main@upstream -p 'ngModel|formControlName|\[formControl\]' 'glob:projects/ngclient/src/app/**/*.html'` と、未マージのブックマークの差分・GitHubの公開PRを照合した。復元オプションだけで `formControlName` が33か所ある。これはバインディングの数で、移行件数とは別。
+### 2026-12-01 の公開判断
 
-- **OPEN**。[#818〜#827の公開PR](https://github.com/duplicati/ngclient/pulls?q=is%3Apr+is%3Aopen+%23497)。Filen認証コード、許可ホスト名、宛先の詳細オプション、宛先パス参照、FolderTree、FileTree、Duplicati Storage ID、Password、ソースパス一括編集、キュー完了スクリプト。動的な宛先の入力型でmainに残る該当箇所は、公開中の変更と照合して重複着手を避ける。
-- **PUSHED**。下記6本は `origin` に用意済み。公開前に最新mainとの差分とCI対象SHAを確認する。
+**検証済み**。upstream `main` は `bbdd473c4309190ee881f42504059fade889c3e3`。準備済み移行の差分を確認し、現行の入力欄へのバインディングと、保存や実行に使う値の経路を公開判断の基準にする。
 
-| ブランチ（`codex/` 以下） | 対象 |
-| --- | --- |
-| `signal-form-bulk-backup-filters` | バックアップフィルターの一括編集 |
-| `signal-form-purge-manual-path` | ファイル削除のパス手入力 |
-| `signal-form-run-after-always` | 先行ジョブが失敗・停止しても実行するチェック |
-| `signal-form-advanced-options-text` | バックアップ詳細オプションのテキスト編集 |
-| `signal-form-compare-version-pickers` | 版比較のFrom/To選択 |
-| `signal-form-restore-version-picker` | 復元する世代の選択 |
+- メンテナは、Signal Forms をユーザー入力に使う方針を示した。[#921](https://github.com/duplicati/ngclient/pull/921#issuecomment-7289550642)、[#924](https://github.com/duplicati/ngclient/pull/924#issuecomment-7289561349)、[#925](https://github.com/duplicati/ngclient/pull/925#issuecomment-7289588122)、[#926](https://github.com/duplicati/ngclient/pull/926#issuecomment-7289622719) はこの理由で未マージのまま終了した。
+- メニューやダイアログの開閉、ログ行の選択や展開、フォーカス、コピー済み表示、ページ送りなどは既存の Signal を維持する。入力イベントの結果だけを `form(signal(...))` で保持する変更も見送る。閉じられた4件を同じ差分で再提出しない。
+- 入力欄や入力コントロールに移行が及ぶ変更をレビューする。既存のフォームバインディングを保ったまま内部を包み直すだけの変更は、具体的な入力上の改善を確認できるまで保留する。
+- 同じコンポーネントの候補は一度に1本を選ぶ。最新mainを直接の親に持つこと、既存PRと重複しないこと、本体変更を必要としないことを差分で確認し、全体テストと本番ビルドが通ったSHAで出す。
+- 部分移行は `Refs #497`。残りの実入力を再棚卸しし、合意した移行範囲の最後のPRで `Fixes #497` を使う。
+
+閉じられた4本を含む36本をローカルと `origin` から削除した。対象は、入力欄のバインディングを変えずに表示・操作状態や既存の値を包むだけの変更。入力側の移行を含む候補は引き続き検証する。
+
+今回の検証候補は、詳細オプションの名前と値、バックアップのソースパス、コマンドラインのバックアップID、インポートする設定の選択、復元のメタデータ設定、更新チャネル、初回案内の接続リンク有無。公開結果は個々のPRで確認する。
 
 ### 残りの実装順
 
