@@ -155,7 +155,7 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 閉じられた4本を含む36本をローカルと `origin` から削除した。対象は、入力欄のバインディングを変えずに表示・操作状態や既存の値を包むだけの変更。入力側の移行を含む候補は引き続き検証する。
 
 95本の差分から、別々の入力領域を変更する7本を検証した。全体テスト（各2,715件）と本番ビルドを通過したソースパス [#928](https://github.com/duplicati/ngclient/pull/928) と更新チャネル [#929](https://github.com/duplicati/ngclient/pull/929) を公開した。
-詳細オプションの名前・値、コマンドラインのバックアップID、復元メタデータは全体テストでタイムアウトしたため保留。インポート設定の選択、初回案内の接続リンク有無は全体テストが完了せず保留。両者の停止原因は未特定。
+残り5本は再検証で保留を解除した。最新main（`bbdd473c4309`）の関連33件・全体2,715件と、5本それぞれの関連specが通過。前回と同じブランチSHAで全体テストと本番ビルドを完了し、詳細オプション [#930](https://github.com/duplicati/ngclient/pull/930)、コマンドラインのバックアップID [#931](https://github.com/duplicati/ngclient/pull/931)、復元メタデータ [#932](https://github.com/duplicati/ngclient/pull/932)、インポート設定の選択 [#933](https://github.com/duplicati/ngclient/pull/933)、初回案内の接続リンク [#934](https://github.com/duplicati/ngclient/pull/934) を公開した。前回のタイムアウト・停止は再現せず、原因は未特定。
 
 ### 残りの実装順
 
