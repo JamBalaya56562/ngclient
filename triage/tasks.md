@@ -140,6 +140,12 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 | NGT-127 / duplicati#4671 | 本体 `feat/database-verify-phase`（`feb14ad92dad`、fork に push、PR 未作成）。バックアップ前のローカル DB の確認を新しい段階 `Backup_VerifyDatabase` にし、リモートの確認から `Backup_PreBackupVerify`。 | `feat/database-verify-phase`（`d43c09c6915c`、fork に push、PR 未作成）。`status-states.constant.ts` に「Verifying local database …」。spec 8 件緑、表示を外すと新しい 1 件が赤（検証済み 2026-11-22）。本体 PR の後に出す。 |
 | NGT-128 / duplicati#5932 | 本体側の変更なし。設定を取り込んだ新しいマシンで「復元」すると、ローカル DB が無いので「Missing Local Database」が出て DB の画面へ送られるだけだった（実サーバーで再現、検証済み 2026-11-23）。kenkendk が 11-22 に「作り直すか DB なしで続けるかを聞く UI の課題」と返答。 | `feat/restore-missing-database`（`7ec957dd7c8c`、fork に push、PR 未作成）。ダイアログに「Recreate database」（repair → タスク完了を待って一覧）と「Restore without database」（copytotemp → 一時バックアップで復元）を追加、Cancel は従来どおり DB の画面。restore-flow の spec 191 件緑、旧ダイアログに戻すと新しい 4 件が赤。実画面で両方とも完了まで確認（検証済み 2026-11-23）。PR は保留中の本体 PR が出てから。 |
 
+### NGT-130 復元ツリーの Versions の互換性
+
+- **WAITING（2026-12-02 確認）**。[ngclient #938](https://github.com/duplicati/ngclient/pull/938) はマージ済み。[メンテナの指摘](https://github.com/duplicati/ngclient/pull/938#issuecomment-7314652941) のとおり、旧系列の stable が新しい ngclient を同梱しても、[本体 #8073](https://github.com/duplicati/duplicati/pull/8073) がバックポートされていない場合は、ファイルサイズと世代の対応が崩れる。
+- **再開条件**。[Duplicati 本体 #8116](https://github.com/duplicati/duplicati/pull/8116) がマージされたら、`GET /api/v1/systeminfo` の `APIExtensions` に `v1:backup:file-versions` がある場合だけ「Versions」を表示する。フラグのバックポートには #8073 も必要。
+- **検証**。フラグありで操作と世代・サイズ表示を確認する。フラグなし（非対応またはサーバー設定で無効）では操作を表示せず、`all-versions=true` の一覧リクエストを送らないことを確認する。
+
 ## NGT-007 Signal Forms
 
 ### 2026-12-01 の公開判断
@@ -190,7 +196,7 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 
 ## 運用
 
-- IDは固定・再利用しない。次の新規IDは**NGT-130**。
+- IDは固定・再利用しない。次の新規IDは**NGT-131**。
 - 状態: READY / INVESTIGATE / PR_OPEN / MERGED / BLOCKED / WAITING / DEFERRED。着手時はACTIVE・担当・日付・ブックマークを記録。
 - 最新mainから独立して実装し、triageを実装の親にしない。stack後段は前段merge後に公開。画像固定参照4本と別workspaceを維持。
 - 主張は検証済み／ドキュメント根拠／推測に分け、未確認は未検証と明記。過去の試験を現在SHAで再実行したと書かない。
