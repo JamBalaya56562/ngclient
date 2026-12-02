@@ -142,9 +142,9 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 
 ### NGT-130 復元ツリーの Versions の互換性
 
-- **WAITING（2026-12-02 確認）**。[ngclient #938](https://github.com/duplicati/ngclient/pull/938) はマージ済み。[メンテナの指摘](https://github.com/duplicati/ngclient/pull/938#issuecomment-7314652941) のとおり、旧系列の stable が新しい ngclient を同梱しても、[本体 #8073](https://github.com/duplicati/duplicati/pull/8073) がバックポートされていない場合は、ファイルサイズと世代の対応が崩れる。
-- **再開条件**。[Duplicati 本体 #8116](https://github.com/duplicati/duplicati/pull/8116) がマージされたら、`GET /api/v1/systeminfo` の `APIExtensions` に `v1:backup:file-versions` がある場合だけ「Versions」を表示する。フラグのバックポートには #8073 も必要。
-- **検証**。フラグありで操作と世代・サイズ表示を確認する。フラグなし（非対応またはサーバー設定で無効）では操作を表示せず、`all-versions=true` の一覧リクエストを送らないことを確認する。
+- **PR公開済み（2026-12-02 確認）**。[ngclient #938](https://github.com/duplicati/ngclient/pull/938) はマージ済み。[メンテナの指摘](https://github.com/duplicati/ngclient/pull/938#issuecomment-7314652941) のとおり、旧系列の stable が新しい ngclient を同梱しても、[本体 #8073](https://github.com/duplicati/duplicati/pull/8073) がバックポートされていない場合は、ファイルサイズと世代の対応が崩れる。
+- **実装**。[Duplicati 本体 #8116](https://github.com/duplicati/duplicati/pull/8116) のマージを確認し、[ngclient #955](https://github.com/duplicati/ngclient/pull/955) を公開。`GET /api/v1/systeminfo` の `APIExtensions` に `v1:backup:file-versions` がある場合だけ「Versions」を表示する。フラグのバックポートには #8073 も必要。
+- **検証済み**。関連単体81件、本番ビルド、Chromium 9件が成功。フラグありでは世代・サイズを表示し選択できる。フラグなしでは操作が表示されず、`all-versions=true` の一覧リクエストも送られない。
 
 ## NGT-007 Signal Forms
 
