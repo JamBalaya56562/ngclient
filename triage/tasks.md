@@ -1,35 +1,23 @@
 # 現在のタスク台帳
 
-状態照合: **2026-11-19**。[状態照合](evidence/2026-11-19-triage-refresh/verification.md)・[現行コード/実画面の調査](evidence/2026-11-19-current-behavior-audit/verification.md)。GitHubをIssue/PR状態の正本、このファイルを着手判断の正本とする。過去の試験結果は実行したSHAに限り、状態照合を動作の追試と扱わない。
+状態照合 **2026-12-04**。GitHubをIssue・PR状態の正本、このファイルを着手判断の正本とする。
 
 ## 現在地
 
-- 検証済み: upstream/fork mainは `aaccdfa0351ca507894fb2381dc7224fef5f5f4c`。本体 upstream masterは `ebf0a72e8a78eb9ab8c981f579856657bfac9894`。両リポジトリでfetch済み。
-- open Issueは6件（#126/#273/#409/#460/#462/#497、今回再取得）。PR #777〜783はすべてMERGED。#758〜776はすべてマージ済み。以前の#761/#766の先行マージ待ちは解消済み。
-- 本体マージ待ちの実装済みngclientブランチは0本（2026-11-21照合）。[マージ済みの本体連携](#本体連携が完了した実装)と[本体側の対応が必要な課題](#本体側の対応とngclientの再開条件)を参照。
-- 利用者の追加指示によりNGT-117/116/121、NGT-119/122、NGT-118のUI削除E2Eを実装し、独立したPR #779〜783で公開。[修正と検証](evidence/2026-11-19-fix-batch/verification.md)。[#460・#462・#126の本体作業](#本体側の対応とngclientの再開条件)は別セッション。
+- 確認した upstream/fork main は `b4fb2f7b00c9c45966b0e39c6081b3fe1cd48375`。
+- 公開中は [#960](https://github.com/duplicati/ngclient/pull/960)（復元時に既存ファイルを保持）と [#961](https://github.com/duplicati/ngclient/pull/961)〜[#964](https://github.com/duplicati/ngclient/pull/964)（復元テスト）。#960 の本体依存 [#8101](https://github.com/duplicati/duplicati/pull/8101) はマージ済み。
+- 統合ログ `codex/combined-backup-log` はrebase済み、ローカルのみ。本体の統合ログPRがマージされてから公開する。
+- マージ済み11 PRの画像25枚をGitHub添付に移行し、画像専用6ブランチを削除済み。`codex/pr-eight-evidence` は検証記録とCIログの参照用に残す。
 
-## 今回マージ済みのPR
+## Open Issue
 
-| ID / Issue     | PR・ブランチ・現在head                                                                                                                          | 状態と範囲                                                                                                                                                                                                                                                    |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NGT-120        | [#777](https://github.com/duplicati/ngclient/pull/777) / `codex/live-browser-safe-ports` / `79dbfd8be5a2f0fdccc642e4db1687a533f988fc`           | MERGED。live proxyの禁止ポート回避とbrowser CIのjob枠15分化。最新headのUnit Tests/Production BuildはSUCCESS。[検証](evidence/2026-11-19-maintenance/verification.md)。                                                                                        |
-| NGT-047 / #328 | [#778](https://github.com/duplicati/ngclient/pull/778) / `codex/live-destination-url-preservation` / `2f67628310cdb4fbfed666d064f79c4dbc06670d` | MERGED / Closes #328。本体#7832/#7860/#7898はマージ済み。実サーバー9種のAPI保存・UI27回保存、関連単体20件・型・整形・本番ビルド成功。最終照合でUnit Tests/Production BuildともSUCCESS。[検証](evidence/2026-11-19-issue328-live-regression/verification.md)。 |
+| Issue | 次の一手 |
+| --- | --- |
+| [#497](https://github.com/duplicati/ngclient/issues/497) | [NGT-007](#ngt-007-signal-forms)。メールレポートの入力欄を移行し、完了判定する |
+| [#126](https://github.com/duplicati/ngclient/issues/126) | [NGT-055](#本体側の対応とngclientの再開条件)。本体の検証契約が先 |
 
-#777と#778はmainから独立、互いのファイル重複なし。#778のliveテストには本体のURL-masking修正が必要。古いサーバーでの成功・全provider接続は保証しない。
+#273、#409、#460、#462 はそれぞれ #841、#854、#839、#840 でクローズ済み。
 
-## open Issue 6件の道筋
-
-| Issue                                                                          | ID / 現在の判断                      | 次の一手・close条件                                                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [#273](https://github.com/duplicati/ngclient/issues/273) テスト整備            | NGT-081 / NGT-118                    | mainでlive 22ケース/8ファイルを列挙。作成・実行・復元・直接復元・世代削除・認証復帰等は既存。ジョブ自体のUI削除は#779へ追加済み（NGT-118）。通常CIはliveを除外。最小限のUI削除と継続live CIの範囲を揃え、既存成果を示してclose判断する。                                                               |
-| [#497](https://github.com/duplicati/ngclient/issues/497) Signal Forms          | NGT-007 / NGT-119 / NGT-122          | [NGT-007の残りの実装順と検証手順](#ngt-007-signal-forms) |
-| [#409](https://github.com/duplicati/ngclient/issues/409) UI改善一覧 | NGT-052 / #842 MERGED・後続5件公開済み | [要望・検証・残作業](#ngt-052-home-ui)。最終のHome改善PRは先行5件のマージ待ち。 |
-| [#460](https://github.com/duplicati/ngclient/issues/460) secondary宛先から復元 | NGT-053 / 本体マージ済み | [再開条件](#本体側の対応とngclientの再開条件) |
-| [#462](https://github.com/duplicati/ngclient/issues/462) secondary宛先の削除   | NGT-054 / 本体マージ済み | [再開条件](#本体側の対応とngclientの再開条件) |
-| [#126](https://github.com/duplicati/ngclient/issues/126) 検証schema            | NGT-055 / 本体契約の対応が先 | [再開条件](#本体側の対応とngclientの再開条件) |
-
-Issue一覧・既存コメントは前回調査時に取得した。返信・公開コメントは投稿していない。動作の確認範囲は各検証記録を参照。
 
 ## 次の調査・実装順
 
@@ -42,7 +30,7 @@ NGT-117/116/121/118/119/122は実装済みで重ねて着手しない。NGT-123�
 | 後続1    | NGT-118 / #273 | MERGED / #779へ同梱 | 実サーバーで作成/実行後のジョブをcold routeからUI削除。取消で不変、DB保持/削除2ケース、宛先SHA256保持。ngclientだけで完結し本体待ちなし。                                                                                                                                                                  |
 | 後続2    | NGT-119 / #497 | MERGED / #782       | after-actionを公式form/FormFieldへ移行。既存8件維持、実UI選択/取消確認、本番ビルド成功。selected Setは通常状態のまま。                                                                                                                                                                                     |
 | 評価     | NGT-005        | READY               | Aria/CDK適合評価。ツリーのARIA・選択・キーボード契約を照合し、導入で解決できる観測課題を確認。一括置換を目的にしない。先行PRはマージ済み。                                                                                                                                                                 |
-| 後続 | NGT-081 / #273 | OPEN / #841 | Vitest と Playwright は導入済み。固定版 Duplicati の配布物を SHA-256 で検証し、手動 CI で既存の実サーバーE2E（バックアップ作成・実行・復元・ジョブ削除）を隔離実行する。失敗時は診断を保存し、Windowsの主要8件とLinuxの[手動CI](https://github.com/JamBalaya56562/ngclient/actions/runs/44967667072)は成功。[#841](https://github.com/duplicati/ngclient/pull/841) に `Closes #273` を記載。追加のE2Eは個別に扱う。 |
+| 後続 | NGT-081 / #273 | MERGED / #841 | Vitest と Playwright は導入済み。固定版 Duplicati の配布物を SHA-256 で検証し、手動 CI で既存の実サーバーE2E（バックアップ作成・実行・復元・ジョブ削除）を隔離実行する。失敗時は診断を保存し、Windowsの主要8件とLinuxの[手動CI](https://github.com/JamBalaya56562/ngclient/actions/runs/44967667072)は成功。[#841](https://github.com/duplicati/ngclient/pull/841) に `Closes #273` を記載。追加のE2Eは個別に扱う。 |
 
 追加の独立候補（今回登録、未実装）:
 
@@ -53,7 +41,7 @@ NGT-117/116/121/118/119/122は実装済みで重ねて着手しない。NGT-123�
 
 READYは既知の外部ブロッカーなしであり、実装済み/動作検証済みの意味ではない。着手前にopen PRと準備済み差分を再確認する。
 
-## 今回マージ済みの5本（下表のSHAはマージ前の検証対象）
+## 検証済みの過去PR（2026-11-19）
 
 | PR                                                     | ID           | ブランチ / 現在SHA                                                                |
 | ------------------------------------------------------ | ------------ | --------------------------------------------------------------------------------- |
@@ -63,11 +51,11 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 | [#782](https://github.com/duplicati/ngclient/pull/782) | NGT-119      | codex/start-all-signal-form / fbc7c971127d2d94b23423c5645ebbe421366197            |
 | [#783](https://github.com/duplicati/ngclient/pull/783) | NGT-122      | codex/certificate-password-signal-form / 3ad12474c0f4d750caff77ec5e64ee81636de828 |
 
-新たな確認事項（今回の合意済み3不具合とは別、未修正）:
+
 
 ### NGT-052 Home UI
 
-[#409](https://github.com/duplicati/ngclient/issues/409) の具体的な指摘を対象にした修正は準備済み。実サーバー検証は隔離した Windows の Duplicati 2.4.1.101 と各ブランチの本番UIで実施。基点は `c96f502e2adbacbc036e56bd559de11c60904c23`。
+[#409](https://github.com/duplicati/ngclient/issues/409) は [#854](https://github.com/duplicati/ngclient/pull/854) のマージでクローズ済み。実サーバー検証は隔離した Windows の Duplicati 2.4.1.101 と各ブランチの本番UIで実施。基点は `c96f502e2adbacbc036e56bd559de11c60904c23`。
 
 | 要望 | 状態と変更 | 検証済み |
 | --- | --- | --- |
@@ -79,7 +67,7 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 | ツールチップの再ホバー（NGT-123） | [#847](https://github.com/duplicati/ngclient/pull/847) マージ済み / **WAITING** | ShipTooltip の暫定 Bun パッチ。実サーバーで60 ms再ホバーを確認。回帰の赤→緑、関連E2E 12件、本番ビルド、Docker本番ビルド。根本修正は [ShipUI #30](https://github.com/shipuicom/core/issues/30)。[修正版公開後の手順](#ngt-123-shipui)を参照。 |
 | Home のメニュー・余白 | `codex/home-visible-job-actions` (`f5353229`) | 1280 px・360 pxの一覧と詳細で操作列を実測。横スクロールせず More actions が見え、Enter で Log に到達。関連単体32件、E2E 8件、本番ビルド。 |
 
-残りの確認と公開順。
+公開順と検証の記録。
 
 #842 はマージ済み。先行5件を `1e99f48f` から下記の順で公開した。仮統合では `backup-progress.component.spec.ts` の同じ挿入位置で #842 と進捗バー修正のテストが競合した。両テストを残して解消すると単体73件、関連Playwright 27件、本番ビルドが成功した。公開した進捗バーPRでも両テストを保持した。
 
@@ -88,13 +76,13 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 3. [#846](https://github.com/duplicati/ngclient/pull/846) `codex/notification-severity-contrast`（警告・エラーの視認性）、`Refs #409`
 4. [#847](https://github.com/duplicati/ngclient/pull/847) `codex/reopen-tooltip-during-cleanup`（ツールチップの再表示）、`Refs #409`
 5. [#848](https://github.com/duplicati/ngclient/pull/848) `codex/service-hub-icon-labels`（通知アイコンの名前とフォーカス）、`Refs #409`
-6. `codex/home-visible-job-actions`（Home の操作列と余白）。1〜5のマージを確認してから公開し、本文に `Fixes #409` を入れる。
+6. [#854](https://github.com/duplicati/ngclient/pull/854)（Home の操作列と余白）。マージ済み、#409クローズ。
 
 <a id="ngt-123-shipui"></a>
 
 ### NGT-123 ShipTooltip の暫定パッチ撤去
 
-- **WAITING**（2026-11-28）。[メンテナのコメント](https://github.com/duplicati/ngclient/pull/847#issuecomment-7132582330)を受け、根本修正は [ShipUI #30](https://github.com/shipuicom/core/issues/30) で追跡する。根本修正の PR は [ShipUI #31](https://github.com/shipuicom/core/pull/31)（2026-11-28 時点 OPEN）。
+- **WAITING / npm公開待ち**（2026-12-04）。[メンテナのコメント](https://github.com/duplicati/ngclient/pull/847#issuecomment-7132582330)を受け、根本修正は [ShipUI #30](https://github.com/shipuicom/core/issues/30) で追跡する。根本修正の PR は [ShipUI #31](https://github.com/shipuicom/core/pull/31)はマージ済み。npmの最新版は現行と同じ `0.27.2`。
 - 着手条件は、修正を含む `@ship-ui/core` が npm に公開されていること。Issue のクローズや PR のマージだけでは着手せず、配布版に修正が入っていることを確認する。
 - 公開後、最新 ngclient main から別ブランチで `@ship-ui/core` と `bun.lock` を更新する。`package.json` の該当 `patchedDependencies` エントリと `patches/@ship-ui%2Fcore@0.23.5.patch` を削除する。Dockerfile のパッチコピーは、他のパッチが利用していなければ削除する。
 - `e2e/throttle-settings.spec.ts` の再ホバー回帰テストは残す。クリーンインストール、該当 Playwright テスト、本番ビルド、Docker 本番ビルドを通し、公開された修正版で再表示できることを確認してから ngclient 側のPRを作る。
@@ -117,7 +105,7 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 
 ## 本体連携が完了した実装
 
-**検証済み（2026-11-21）**。upstream `main` の祖先に下記4件のマージコミットがあり、対応ブランチはローカル・`origin` とも整理済み。実装済みのngclientブランチで本体マージ待ちは0本。
+**検証済み（2026-11-21）**。upstream `main` の祖先に下記4件のマージコミットがあり、対応ブランチはローカル・`origin` とも整理済み。
 
 | ID / 本体Issue | ngclientのマージ済みPR | 範囲 |
 | --- | --- | --- |
@@ -134,58 +122,44 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 
 | ID / Issue | 本体の状態とAPI契約 | ngclient側の作業 |
 | --- | --- | --- |
-| NGT-053 / [#460](https://github.com/duplicati/ngclient/issues/460) | [本体 #7929](https://github.com/duplicati/duplicati/pull/7929) マージ済み（`49723ef8f238`）。`copytotemp?destination=<UrlKey>` が副宛先を参照する一時ジョブを作る。 | [#839](https://github.com/duplicati/ngclient/pull/839) 公開済み（`42f921e35cd8`）。隔離実サーバーで主2世代・副1世代、副の1世代のみ表示、復元内容一致を確認。Chromium 1件、全体2,692件、本番ビルド成功。 |
-| NGT-054 / [#462](https://github.com/duplicati/ngclient/issues/462) | [本体 #7928](https://github.com/duplicati/duplicati/pull/7928) マージ済み（`53074e541edd`）。`DELETE /api/v1/backup/{id}` の `remote-destinations` で `primary` または副宛先の `UrlKey` を指定できる。 | 削除対象を画面で明示し、非選択の宛先が保持されることを隔離サーバーで確認する。 |
+| NGT-053 / [#460](https://github.com/duplicati/ngclient/issues/460) | [本体 #7929](https://github.com/duplicati/duplicati/pull/7929) マージ済み（`49723ef8f238`）。`copytotemp?destination=<UrlKey>` が副宛先を参照する一時ジョブを作る。 | [#839](https://github.com/duplicati/ngclient/pull/839) マージ済み・#460クローズ（`42f921e35cd8`）。隔離実サーバーで主2世代・副1世代、副の1世代のみ表示、復元内容一致を確認。Chromium 1件、全体2,692件、本番ビルド成功。 |
+| NGT-054 / [#462](https://github.com/duplicati/ngclient/issues/462) | [本体 #7928](https://github.com/duplicati/duplicati/pull/7928) マージ済み（`53074e541edd`）。`DELETE /api/v1/backup/{id}` の `remote-destinations` で `primary` または副宛先の `UrlKey` を指定できる。 | [#840](https://github.com/duplicati/ngclient/pull/840) マージ済み、#462クローズ。 |
 | NGT-055 / [#126](https://github.com/duplicati/ngclient/issues/126) | Min・Max・Patternなどの共有検証スキーマを設計する。以前のsysteminfo調査では216個の定義に `Validations` がなかった。 | スキーマ合意と本体対応後、OpenAPI生成型とUIへ反映し、既存の型検証との互換性を確認する。 |
 | NGT-127 / duplicati#4671 | 本体 `feat/database-verify-phase`（`feb14ad92dad`、fork に push、PR 未作成）。バックアップ前のローカル DB の確認を新しい段階 `Backup_VerifyDatabase` にし、リモートの確認から `Backup_PreBackupVerify`。 | `feat/database-verify-phase`（`d43c09c6915c`、fork に push、PR 未作成）。`status-states.constant.ts` に「Verifying local database …」。spec 8 件緑、表示を外すと新しい 1 件が赤（検証済み 2026-11-22）。本体 PR の後に出す。 |
 | NGT-128 / duplicati#5932 | 本体側の変更なし。設定を取り込んだ新しいマシンで「復元」すると、ローカル DB が無いので「Missing Local Database」が出て DB の画面へ送られるだけだった（実サーバーで再現、検証済み 2026-11-23）。kenkendk が 11-22 に「作り直すか DB なしで続けるかを聞く UI の課題」と返答。 | `feat/restore-missing-database`（`7ec957dd7c8c`、fork に push、PR 未作成）。ダイアログに「Recreate database」（repair → タスク完了を待って一覧）と「Restore without database」（copytotemp → 一時バックアップで復元）を追加、Cancel は従来どおり DB の画面。restore-flow の spec 191 件緑、旧ダイアログに戻すと新しい 4 件が赤。実画面で両方とも完了まで確認（検証済み 2026-11-23）。PR は保留中の本体 PR が出てから。 |
 
 ### NGT-130 復元ツリーの Versions の互換性
 
-- **PR公開済み（2026-12-02 確認）**。[ngclient #938](https://github.com/duplicati/ngclient/pull/938) はマージ済み。[メンテナの指摘](https://github.com/duplicati/ngclient/pull/938#issuecomment-7314652941) のとおり、旧系列の stable が新しい ngclient を同梱しても、[本体 #8073](https://github.com/duplicati/duplicati/pull/8073) がバックポートされていない場合は、ファイルサイズと世代の対応が崩れる。
-- **実装**。[Duplicati 本体 #8116](https://github.com/duplicati/duplicati/pull/8116) のマージを確認し、[ngclient #955](https://github.com/duplicati/ngclient/pull/955) を公開。`GET /api/v1/systeminfo` の `APIExtensions` に `v1:backup:file-versions` がある場合だけ「Versions」を表示する。フラグのバックポートには #8073 も必要。
+- **対応マージ済み（2026-12-04 確認）**。[ngclient #938](https://github.com/duplicati/ngclient/pull/938) はマージ済み。[メンテナの指摘](https://github.com/duplicati/ngclient/pull/938#issuecomment-7314652941) のとおり、旧系列の stable が新しい ngclient を同梱しても、[本体 #8073](https://github.com/duplicati/duplicati/pull/8073) がバックポートされていない場合は、ファイルサイズと世代の対応が崩れる。
+- **実装**。[Duplicati 本体 #8116](https://github.com/duplicati/duplicati/pull/8116) のマージを確認し、[ngclient #955](https://github.com/duplicati/ngclient/pull/955) はマージ済み。`GET /api/v1/systeminfo` の `APIExtensions` に `v1:backup:file-versions` がある場合だけ「Versions」を表示する。フラグのバックポートには #8073 も必要。
 - **検証済み**。関連単体81件、本番ビルド、Chromium 9件が成功。フラグありでは世代・サイズを表示し選択できる。フラグなしでは操作が表示されず、`all-versions=true` の一覧リクエストも送られない。
 
 ## NGT-007 Signal Forms
 
-### 2026-12-01 の公開判断
+**READY / #497 OPEN**。2026-12-04、upstream main `b4fb2f7b00c9` のテンプレート・ルート・呼び出し元と公開PRを照合した。
 
-**検証済み**。upstream `main` は `bbdd473c4309190ee881f42504059fade889c3e3`。準備済み移行の差分を確認し、現行の入力欄へのバインディングと、保存や実行に使う値の経路を公開判断の基準にする。
+### 次の実装と完了条件
 
-- メンテナは、Signal Forms をユーザー入力に使う方針を示した。[#921](https://github.com/duplicati/ngclient/pull/921#issuecomment-7289550642)、[#924](https://github.com/duplicati/ngclient/pull/924#issuecomment-7289561349)、[#925](https://github.com/duplicati/ngclient/pull/925#issuecomment-7289588122)、[#926](https://github.com/duplicati/ngclient/pull/926#issuecomment-7289622719) はこの理由で未マージのまま終了した。
-- メニューやダイアログの開閉、ログ行の選択や展開、フォーカス、コピー済み表示、ページ送りなどは既存の Signal を維持する。入力イベントの結果だけを `form(signal(...))` で保持する変更も見送る。閉じられた4件を同じ差分で再提出しない。
-- 入力欄や入力コントロールに移行が及ぶ変更をレビューする。既存のフォームバインディングを保ったまま内部を包み直すだけの変更は、具体的な入力上の改善を確認できるまで保留する。
-- 同じコンポーネントの候補は一度に1本を選ぶ。最新mainを直接の親に持つこと、既存PRと重複しないこと、本体変更を必要としないことを差分で確認し、全体テストと本番ビルドが通ったSHAで出す。
-- 部分移行は `Refs #497`。残りの実入力を再棚卸しし、合意した移行範囲の最後のPRで `Fixes #497` を使う。
+- **確認済みの未移行箇所はメールレポート設定ダイアログ**。`backup/options/options-list/email-reports-dialog/email-reports-dialog.component.html` の宛先、差出人、URL、ユーザー名、パスワード、操作、件名、本文、形式、テンプレートの10欄で `ngModel` を使用する。`openEmailReportsDialog()` から現行画面で開く。
+- 最新mainから独立して移行し、既存設定の表示、編集後に生成される詳細オプション、取消、保存・再読込を確認する。対象spec、全体テスト、本番ビルドを通す。
+- 旧スケジュールと旧フィルターにも `ngModel` がある。現行画面は `schedule-v2` と `NewFilterComponent` を使用する。旧コードの整理は別件。Remote volume size の旧バインディングはコメント内にある。
+- 最後に現行画面の `ngModel`、`formControlName`、共通入力への接続を再確認する。部分移行は `Refs #497`、残りの実入力の移行を完了するPRには **`Fixes #497`** を付ける。
 
-閉じられた4本を含む36本をローカルと `origin` から削除した。対象は、入力欄のバインディングを変えずに表示・操作状態や既存の値を包むだけの変更。入力側の移行を含む候補は引き続き検証する。
+### ブランチと公開判断
 
-95本の差分から、別々の入力領域を変更する7本を検証した。全体テスト（各2,715件）と本番ビルドを通過したソースパス [#928](https://github.com/duplicati/ngclient/pull/928) と更新チャネル [#929](https://github.com/duplicati/ngclient/pull/929) を公開した。
-残り5本は再検証で保留を解除した。最新main（`bbdd473c4309`）の関連33件・全体2,715件と、5本それぞれの関連specが通過。前回と同じブランチSHAで全体テストと本番ビルドを完了し、詳細オプション [#930](https://github.com/duplicati/ngclient/pull/930)、コマンドラインのバックアップID [#931](https://github.com/duplicati/ngclient/pull/931)、復元メタデータ [#932](https://github.com/duplicati/ngclient/pull/932)、インポート設定の選択 [#933](https://github.com/duplicati/ngclient/pull/933)、初回案内の接続リンク [#934](https://github.com/duplicati/ngclient/pull/934) を公開した。前回のタイムアウト・停止は再現せず、原因は未特定。
+Signal Forms名義は40本。公開中の4件は既に移行済みの復元フォームのテストを補強する。
 
-### 残りの実装順
+| 分類 | 本数 | 状態 |
+| --- | ---: | --- |
+| 復元のテスト | 4 | [#961](https://github.com/duplicati/ngclient/pull/961) クラウド、[#962](https://github.com/duplicati/ngclient/pull/962) ディスクイメージ出力、[#963](https://github.com/duplicati/ngclient/pull/963) PostgreSQL、[#964](https://github.com/duplicati/ngclient/pull/964) 復元先パス |
+| イメージの上書き・事前割り当て | 1 | `codex/signal-form-restore-image-options`、`5c202c66ebae`、push済み。#962 と同じテスト箇所を変更するためマージ待ち |
+| 動的宛先のモデル整理 | 16 | `codex/signal-form-destination-*-model`。入力上の具体的な改善を確認できるまで保留 |
+| その他の整理候補 | 19 | オプション値、URLダイアログ、画面状態など。実入力の改善や独立した回帰保護が確認できる差分だけ再評価 |
 
-**推測（作業量）**。下表の10領域で、関連する操作をまとめて10〜15 PR程度。依存しない項目は同じ回に複数本準備できる。
+復元5本の検証用チェックアウトで、関連単体100件、本番ビルド、Chromium復元E2E 10件、隔離実サーバーE2E 7件が成功。初回のVitestワーカー起動タイムアウトは1ワーカーでの再実行で解消した。
 
-| 順 | 領域 | 実装と確認 |
-| --- | --- | --- |
-| 1 | MCPトークン | 作成フォームの権限・有効期限をまとめる。エージェント切替は選択後の状態初期化も確認。作成リクエストと権限別の入力表示を照合する。 |
-| 2 | サーバー設定 | 保存処理ごとに分ける。テーマ・言語、タイムゾーン、アイドルログアウト・起動待機時間、電源・利用統計を候補にし、既定値・設定済み値・保存失敗と再読込を確認する。 |
-| 3 | ファイル削除の世代選択 | 世代を変更したときにパス選択・検索を解除し、選んだ世代のツリーをロードすることを確認する。準備済みの手入力移行とは変更箇所を分ける。 |
-| 4 | バックアップ保持ポリシー | 各ポリシーの選択と条件付き入力を確認する。既存設定を読み込み、保存するDTOが一致することを確かめる。 |
-| 5 | 詳細オプションの個別編集 | オプション名・値の編集を扱う。一括テキスト移行とは変更箇所を分け、型変換、未知のキー、既存値の保持を確認する。 |
-| 6 | フィルターの種類・式とソースのサイズ条件 | 現行NewFilterComponentで種類を選んで式を編集し、親から値が戻っても種類が変わらないことを確認する。サイズ条件は別ブランチにし、値・単位・解除を確認する。 |
-| 7 | スケジュール | プリセット、日付ピッカー、先行ジョブ選択を確認する。日付のローカル解釈、プリセット変更時の既定値、保存・再読込後の先行ジョブを維持する。 |
-| 8 | 副宛先の同期条件 | 同期モード、間隔、件数をまとめる。副宛先を追加・削除しても値が別の行へ移らず、保存・再読込後も保持されることを確認する。 |
-| 9 | 復元のファイル選択フォーム | 手入力・ツリー選択・パスフレーズの状態と画面遷移を確認する。世代選択の準備済み変更とは別に扱う。 |
-| 10 | 復元オプション | 復元先、既存ファイルの扱い、権限・メタデータ、出力形式とバックエンド固有の分岐を棚卸しする。変更前のリクエストをテストで固定し、条件付き表示・既定値・戻る操作・実行時のDTOを照合する。同じフォームモデルに依存する変更はレビュー可能な単位に分け、先行がマージされてから後続を出す。 |
+メンテナの方針に沿って、開閉・フォーカス・ページ送りなどは通常のSignalで扱う。値を包み直すだけの変更は再提出しない。[#921](https://github.com/duplicati/ngclient/pull/921#issuecomment-7289550642)、[#924](https://github.com/duplicati/ngclient/pull/924#issuecomment-7289561349)、[#925](https://github.com/duplicati/ngclient/pull/925#issuecomment-7289588122)、[#926](https://github.com/duplicati/ngclient/pull/926#issuecomment-7289622719)
 
-### 実装・検証・完了の手順
-
-1. `jj git fetch --all-remotes` 後、最新の `main@upstream`、公開PR、準備済みブランチを照合する。各作業は最新mainから独立して始める。既にマージされた結果がある場合は、表より現行コードを優先する。
-2. 既存の信号と `form()`、`[formField]` を使い、保存・解除・読み直しの経路を保つ。ShipSelectでネイティブ入力へ直接接続したときの `NG0600` は版比較のテストで観測済み。既存の `NullableTextControl` を使える箇所は再利用し、候補のクリック選択と値の再描画をブラウザーで確認する。
-3. 各ブランチで対象specと `bun run build:prod` を実行する。選択欄・条件付き表示・入力確定の変更は既存Playwrightも使う。設定の保存と復元は、モックで確認したリクエストと実サーバーで確認した結果を区別して記録する。検証したSHAとコマンド・結果を記録してからpushする。
-4. 部分移行はPR本文で `Refs #497` とする。完了判定前に、`ngModel` とReactive Formsの再棚卸しを行い、現行画面の入力、既存のSignal Formsに接続された共通コントロールの内部、旧画面、UIだけの選択状態を確認する。内部の互換モデルの扱いや残す項目に判断が必要なら先に記録し、合意した範囲の移行が完了するPRで `Fixes #497` を使う。
 
 ## 完了・履歴の入口
 
