@@ -7,7 +7,7 @@
 - 確認した upstream/fork main は `b4fb2f7b00c9c45966b0e39c6081b3fe1cd48375`。
 - 公開中は [#960](https://github.com/duplicati/ngclient/pull/960)（復元時に既存ファイルを保持）と [#961](https://github.com/duplicati/ngclient/pull/961)〜[#964](https://github.com/duplicati/ngclient/pull/964)（復元テスト）。#960 の本体依存 [#8101](https://github.com/duplicati/duplicati/pull/8101) はマージ済み。
 - 統合ログ `codex/combined-backup-log` はrebase済み、ローカルのみ。本体の統合ログPRがマージされてから公開する。
-- マージ済み11 PRの画像25枚をGitHub添付に移行し、画像専用6ブランチを削除済み。`codex/pr-eight-evidence` は検証記録とCIログの参照用に残す。
+- マージ済み11 PRの画像25枚をGitHub添付に移行し、画像専用6ブランチを削除済み。`codex/pr-eight-evidence` も2026-12-05にローカルとoriginから削除済み。古いPR本文の検証記録・CIログへのリンクは将来開けなくなる可能性がある。
 
 ## Open Issue
 
