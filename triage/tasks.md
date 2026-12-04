@@ -147,14 +147,14 @@ READYは既知の外部ブロッカーなしであり、実装済み/動作検�
 
 ### ブランチと公開判断
 
-Signal Forms名義は40本。公開中の4件は既に移行済みの復元フォームのテストを補強する。
+Signal Forms名義で残るのは復元テストの5本。公開中の4件は移行済みの入力欄のテストを補強する。既存の値や画面状態を包み直すだけになった35本は、2026-12-04にローカルとoriginから削除した。
 
 | 分類 | 本数 | 状態 |
 | --- | ---: | --- |
 | 復元のテスト | 4 | [#961](https://github.com/duplicati/ngclient/pull/961) クラウド、[#962](https://github.com/duplicati/ngclient/pull/962) ディスクイメージ出力、[#963](https://github.com/duplicati/ngclient/pull/963) PostgreSQL、[#964](https://github.com/duplicati/ngclient/pull/964) 復元先パス |
 | イメージの上書き・事前割り当て | 1 | `codex/signal-form-restore-image-options`、`5c202c66ebae`、push済み。#962 と同じテスト箇所を変更するためマージ待ち |
-| 動的宛先のモデル整理 | 16 | `codex/signal-form-destination-*-model`。入力上の具体的な改善を確認できるまで保留 |
-| その他の整理候補 | 19 | オプション値、URLダイアログ、画面状態など。実入力の改善や独立した回帰保護が確認できる差分だけ再評価 |
+
+Homeの表示選択の保持と宛先URLの送信は、固有のテストだけを切り出して [#965](https://github.com/duplicati/ngclient/pull/965) と [#966](https://github.com/duplicati/ngclient/pull/966) で公開済み。
 
 復元5本の検証用チェックアウトで、関連単体100件、本番ビルド、Chromium復元E2E 10件、隔離実サーバーE2E 7件が成功。初回のVitestワーカー起動タイムアウトは1ワーカーでの再実行で解消した。
 
