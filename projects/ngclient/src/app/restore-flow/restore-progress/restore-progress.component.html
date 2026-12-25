@@ -62,12 +62,14 @@
     </div>
   </sh-card>
 
-  <sh-card class="logs type-a">
-    <h3 i18n>Logs</h3>
+  @if (loginAccess.isFull()) {
+    <sh-card class="logs type-a">
+      <h3 i18n>Logs</h3>
 
-    <app-logs-live
-      [polling]="restoreResult() == ''"
-      [whenFilter]="lastRestoreStarted()?.getTime()"
-      [backupIdFilter]="backupId()"></app-logs-live>
-  </sh-card>
+      <app-logs-live
+        [polling]="restoreResult() == ''"
+        [whenFilter]="lastRestoreStarted()?.getTime()"
+        [backupIdFilter]="backupId()"></app-logs-live>
+    </sh-card>
+  }
 </section>

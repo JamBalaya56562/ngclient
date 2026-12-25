@@ -24,6 +24,7 @@ import { defer, finalize } from 'rxjs';
 import StatusBarComponent from '../core/components/status-bar/status-bar.component';
 import { BackupAndScheduleOutputDto, BackupDto, DuplicatiServer, TargetUrlDto } from '../core/openapi';
 import { BackupsState } from '../core/states/backups.state';
+import { LoginAccessState } from '../core/states/login-access.state';
 import { SysinfoState } from '../core/states/sysinfo.state';
 import { RestoreDraftsState } from './restore-drafts.state';
 import { secondaryDestinationName } from './secondary-destination-name';
@@ -58,10 +59,11 @@ export default class RestoreComponent {
   #router = inject(Router);
   #destroyRef = inject(DestroyRef);
   copyingDestination = signal(false);
+  loginAccess = inject(LoginAccessState);
 
   /** The secondary destinations the backup list reports for a backup; a server that reports none offers none */
   secondaryTargets(backup: BackupDto | null | undefined): TargetUrlDto[] {
-    if (!backup?.ID || backup.OperationType === 'Sync') return [];
+    if (!backup?.ID || backup.OperationType === 'Sync' || !this.loginAccess.isFull()) return [];
     return (backup.AdditionalTargetURLs ?? []).filter((destination) => destination.UrlKey);
   }
 
@@ -91,7 +93,8 @@ export default class RestoreComponent {
   restoreDrafts = this.#restoreDrafts.drafts;
 
   #loadRestoreDrafts = effect(() => {
-    if (this.#sysinfo.hasTemporaryBackupList()) untracked(() => this.#restoreDrafts.load());
+    if (this.#sysinfo.hasTemporaryBackupList() && this.loginAccess.isFull())
+      untracked(() => this.#restoreDrafts.load());
   });
 
   // Servers that cannot restore a Sync job do not offer it

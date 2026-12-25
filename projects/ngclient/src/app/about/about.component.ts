@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { ShipTabs } from '@ship-ui/core/ship-tabs';
 import StatusBarComponent from '../core/components/status-bar/status-bar.component';
+import { LoginAccessState } from '../core/states/login-access.state';
 
 @Component({
   selector: 'app-about',
@@ -14,6 +15,7 @@ import StatusBarComponent from '../core/components/status-bar/status-bar.compone
 })
 export default class AboutComponent {
   #router = inject(Router);
+  loginAccess = inject(LoginAccessState);
   #url = toSignal(
     this.#router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),

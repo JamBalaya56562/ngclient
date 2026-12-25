@@ -1,9 +1,10 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, defer } from 'rxjs';
+import { catchError, defer, of } from 'rxjs';
 import { DuplicatiServer, GetApiV1ServersettingsResponse } from '../core/openapi';
 import { ServerStateService } from '../core/services/server-state.service';
 import { ServerStatusWebSocketService } from '../core/services/server-status-websocket.service';
+import { LoginAccessState } from '../core/states/login-access.state';
 import { SysinfoState } from '../core/states/sysinfo.state';
 import {
   ConsoleControlLevel,
@@ -43,8 +44,15 @@ export class ServerSettingsService {
   #serverState = inject(ServerStateService);
   #sysinfo = inject(SysinfoState);
 
+  #loginAccess = inject(LoginAccessState);
+
   // This causes an extra request on startup, before we get the websocket connection ready
-  #initialServerSettings = toSignal(defer(() => this.#dupServer.getApiV1Serversettings()));
+  #initialServerSettings = toSignal(
+    // The restricted login can not see the settings, and gets the defaults
+    defer(() =>
+      this.#loginAccess.isFull() ? this.#dupServer.getApiV1Serversettings() : of<GetApiV1ServersettingsResponse>({})
+    )
+  );
   #serverSettings = signal<GetApiV1ServersettingsResponse | undefined>(undefined);
 
   // We only write 'True' or 'False' but other code may write different versions
@@ -96,7 +104,7 @@ export class ServerSettingsService {
   });
 
   constructor() {
-    this.#wsService.subscribe('serversettings');
+    if (this.#loginAccess.isFull()) this.#wsService.subscribe('serversettings');
   }
 
   isConsoleConnectionStatusHidden = computed(() => {
@@ -122,6 +130,7 @@ export class ServerSettingsService {
   refreshServerSettings() {
     // If we have websocket connection, do not refresh via REST
     if (this.#serverState.getConnectionMethod() === 'websocket') return;
+    if (!this.#loginAccess.isFull()) return;
 
     defer(() => this.#dupServer.getApiV1Serversettings()).subscribe({
       next: (res) => {

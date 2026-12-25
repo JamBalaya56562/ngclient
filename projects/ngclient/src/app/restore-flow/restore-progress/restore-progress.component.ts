@@ -11,6 +11,7 @@ import { StatusBarState } from '../../core/components/status-bar/status-bar.stat
 import { DuplicatiServer, GetTaskStateDto } from '../../core/openapi';
 import { BytesPipe } from '../../core/pipes/byte.pipe';
 import { ServerStateService } from '../../core/services/server-state.service';
+import { LoginAccessState } from '../../core/states/login-access.state';
 import { ExtendedNotificationDto, NotificationsComponent } from '../../notifications/notifications.component';
 import { RestoreFlowState } from '../restore-flow.state';
 
@@ -36,6 +37,7 @@ export default class RestoreProgressComponent implements OnInit {
   #statusBarState = inject(StatusBarState);
   #restoreFlowState = inject(RestoreFlowState);
   #destroyRef = inject(DestroyRef);
+  loginAccess = inject(LoginAccessState);
 
   taskId = input.required<string>({ alias: 'taskid' });
 

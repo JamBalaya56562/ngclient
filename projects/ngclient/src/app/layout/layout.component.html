@@ -61,30 +61,36 @@
         Home
       </a>
 
-      <a action ariaCurrentWhenActive="page" routerLink="/add-backup" routerLinkActive="active" i18n>
-        <sh-icon>database</sh-icon>
-        Add backup
-      </a>
+      @if (loginAccess.isFull()) {
+        <a action ariaCurrentWhenActive="page" routerLink="/add-backup" routerLinkActive="active" i18n>
+          <sh-icon>database</sh-icon>
+          Add backup
+        </a>
+      }
 
-      <a action ariaCurrentWhenActive="page" routerLink="/restore" routerLinkActive="active" i18n>
-        <sh-icon>clock-counter-clockwise</sh-icon>
-        Restore
-      </a>
+      @if (loginAccess.canRestore()) {
+        <a action ariaCurrentWhenActive="page" routerLink="/restore" routerLinkActive="active" i18n>
+          <sh-icon>clock-counter-clockwise</sh-icon>
+          Restore
+        </a>
+      }
 
-      <a action ariaCurrentWhenActive="page" routerLink="/destinations" routerLinkActive="active" i18n>
-        <sh-icon>link-simple</sh-icon>
-        Destinations
-      </a>
+      @if (loginAccess.isFull()) {
+        <a action ariaCurrentWhenActive="page" routerLink="/destinations" routerLinkActive="active" i18n>
+          <sh-icon>link-simple</sh-icon>
+          Destinations
+        </a>
 
-      <a action ariaCurrentWhenActive="page" routerLink="/status" routerLinkActive="active" i18n>
-        <sh-icon>pulse</sh-icon>
-        System status
-      </a>
+        <a action ariaCurrentWhenActive="page" routerLink="/status" routerLinkActive="active" i18n>
+          <sh-icon>pulse</sh-icon>
+          System status
+        </a>
 
-      <a action ariaCurrentWhenActive="page" routerLink="/settings" routerLinkActive="active" i18n>
-        <sh-icon>gear</sh-icon>
-        Settings
-      </a>
+        <a action ariaCurrentWhenActive="page" routerLink="/settings" routerLinkActive="active" i18n>
+          <sh-icon>gear</sh-icon>
+          Settings
+        </a>
+      }
 
       <!-- <sh-divider /> -->
     </sh-list>
@@ -114,10 +120,12 @@
 
       <sh-divider />
 
-      <a action ariaCurrentWhenActive="page" routerLink="/commandline" routerLinkActive="active" i18n>
-        <sh-icon>terminal-window</sh-icon>
-        Command line
-      </a>
+      @if (loginAccess.isFull()) {
+        <a action ariaCurrentWhenActive="page" routerLink="/commandline" routerLinkActive="active" i18n>
+          <sh-icon>terminal-window</sh-icon>
+          Command line
+        </a>
+      }
 
       <a action ariaCurrentWhenActive="page" routerLink="/about" routerLinkActive="active" i18n>
         <sh-icon>info</sh-icon>

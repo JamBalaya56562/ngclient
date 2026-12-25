@@ -1,0 +1,78 @@
+<div class="levels" role="radiogroup" aria-label="Permissions" i18n-aria-label>
+  <sh-radio class="raised primary" i18n>
+    See the backups and the files in them
+    <input type="radio" value="Read" [formField]="fields.level" />
+  </sh-radio>
+
+  <sh-radio class="raised primary" i18n>
+    Also run backups, and pause and resume
+    <input type="radio" value="Backup" [formField]="fields.level" />
+  </sh-radio>
+
+  <sh-radio class="raised primary" i18n>
+    Also restore and download files
+    <input type="radio" value="Restore" [formField]="fields.level" />
+  </sh-radio>
+</div>
+
+<sh-form-field>
+  <label for="restrictedLoginPassword" i18n>Password</label>
+  <input type="password" id="restrictedLoginPassword" autocomplete="new-password" [formField]="fields.password" />
+</sh-form-field>
+@if (isEnabled()) {
+  <p class="hint" i18n>Leave the password empty to keep the one that is set.</p>
+}
+
+<sh-form-field>
+  <label for="restrictedLoginConfirm" i18n>Confirm password</label>
+  <input type="password" id="restrictedLoginConfirm" autocomplete="new-password" [formField]="fields.confirmPassword" />
+</sh-form-field>
+@if (passwordsDiffer() && form().confirmPassword) {
+  <p class="error" i18n>The passwords do not match</p>
+}
+
+@if (form().level === 'Restore') {
+  <sh-form-field>
+    <label for="restrictedLoginRoots" i18n>Folders to restore to</label>
+    <textarea id="restrictedLoginRoots" rows="2" autocomplete="off" [formField]="fields.restoreRoots"></textarea>
+  </sh-form-field>
+  <p class="hint" i18n>
+    One full path on each line. Files can also be restored to these folders and the folders in them. Without a folder,
+    they can only be restored to the original location or downloaded.
+  </p>
+}
+
+<div class="actions">
+  @if (isEnabled()) {
+    <button
+      type="button"
+      shButton
+      class="raised error"
+      id="removeRestrictedLogin"
+      [class.loading]="isRemoving()"
+      [disabled]="isSaving() || isRemoving()"
+      (click)="remove()"
+      i18n>
+      Remove restricted login
+    </button>
+  }
+
+  <button
+    type="button"
+    shButton
+    class="raised primary"
+    id="saveRestrictedLogin"
+    [class.loading]="isSaving()"
+    [disabled]="!canSave()"
+    (click)="save()">
+    @if (isEnabled()) {
+      <ng-container i18n>Change restricted login</ng-container>
+    } @else {
+      <ng-container i18n>Turn on restricted login</ng-container>
+    }
+  </button>
+</div>
+
+@if (isEnabled()) {
+  <p class="hint" i18n>A change logs out everyone who uses the restricted login.</p>
+}

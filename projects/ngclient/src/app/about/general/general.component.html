@@ -7,48 +7,50 @@
 
   <p i18n>You're running {{ appName }} with - {{ duplicatiVersion() }}</p>
 
-  <div class="actions">
-    @if (serverState()?.UpdaterState === 'Waiting') {
-      <button
-        shButton
-        (click)="checkForUpdates()"
-        [disabled]="checkingForUpdates()"
-        [class.loading]="checkingForUpdates()">
-        Check for updates
-      </button>
-
-      @if (updateInstall.installSupported() && serverState()?.UpdatedVersion) {
+  @if (loginAccess.isFull()) {
+    <div class="actions">
+      @if (serverState()?.UpdaterState === 'Waiting') {
         <button
-          class="primary raised"
           shButton
-          (click)="updateInstall.install()"
-          [disabled]="!updateInstall.canInstall()"
-          [class.loading]="updateInstall.requestPending()"
-          i18n>
-          <sh-icon>arrow-circle-up</sh-icon>
-          Install update - {{ serverState()?.UpdatedVersion }}
+          (click)="checkForUpdates()"
+          [disabled]="checkingForUpdates()"
+          [class.loading]="checkingForUpdates()">
+          Check for updates
         </button>
+
+        @if (updateInstall.installSupported() && serverState()?.UpdatedVersion) {
+          <button
+            class="primary raised"
+            shButton
+            (click)="updateInstall.install()"
+            [disabled]="!updateInstall.canInstall()"
+            [class.loading]="updateInstall.requestPending()"
+            i18n>
+            <sh-icon>arrow-circle-up</sh-icon>
+            Install update - {{ serverState()?.UpdatedVersion }}
+          </button>
+        }
+
+        @if (serverState()?.UpdateDownloadLink) {
+          <a
+            [class]="updateInstall.installSupported() ? 'outlined' : 'primary raised'"
+            shButton
+            [href]="serverState()?.UpdateDownloadLink"
+            target="_blank"
+            i18n>
+            <sh-icon>download</sh-icon>
+            Download update - {{ serverState()?.UpdatedVersion }}
+          </a>
+        }
+      } @else if (serverState()?.UpdaterState === 'Checking') {
+        <button shButton disabled>Checking for updates …</button>
       }
 
-      @if (serverState()?.UpdateDownloadLink) {
-        <a
-          [class]="updateInstall.installSupported() ? 'outlined' : 'primary raised'"
-          shButton
-          [href]="serverState()?.UpdateDownloadLink"
-          target="_blank"
-          i18n>
-          <sh-icon>download</sh-icon>
-          Download update - {{ serverState()?.UpdatedVersion }}
-        </a>
+      @if (updateInstall.canCancel()) {
+        <button shButton class="outlined" (click)="updateInstall.cancel()" i18n>Cancel update</button>
       }
-    } @else if (serverState()?.UpdaterState === 'Checking') {
-      <button shButton disabled>Checking for updates …</button>
-    }
-
-    @if (updateInstall.canCancel()) {
-      <button shButton class="outlined" (click)="updateInstall.cancel()" i18n>Cancel update</button>
-    }
-  </div>
+    </div>
+  }
 
   @if (checkResult() === 'error') {
     <p class="update-check-result error" i18n>Could not check for updates: {{ serverState()?.UpdateCheckError }}</p>
@@ -71,7 +73,9 @@
     </p>
   }
 
-  @if (serverRestart.supported()) {
+  @if (!loginAccess.isFull()) {
+    <!-- The login can not restart the server -->
+  } @else if (serverRestart.supported()) {
     <div class="actions">
       <button
         class="outlined restart-button"

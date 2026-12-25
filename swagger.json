@@ -3248,6 +3248,69 @@
         }
       }
     },
+    "/api/v2/restricted-login": {
+      "get": {
+        "tags": [
+          "Duplicati.Server"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictedLoginDtoResponseEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Duplicati.Server"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRestrictedLoginInputDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestrictedLoginDtoResponseEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Duplicati.Server"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResponseEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/system/status": {
       "get": {
         "tags": [
@@ -6664,6 +6727,58 @@
         },
         "additionalProperties": false
       },
+      "RestrictedLoginDto": {
+        "type": "object",
+        "properties": {
+          "Enabled": {
+            "type": "boolean"
+          },
+          "Level": {
+            "$ref": "#/components/schemas/RestrictedLoginLevel"
+          },
+          "RestoreRoots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RestrictedLoginDtoResponseEnvelope": {
+        "required": [
+          "Error",
+          "StatusCode",
+          "Success"
+        ],
+        "type": "object",
+        "properties": {
+          "Success": {
+            "type": "boolean"
+          },
+          "Error": {
+            "type": "string",
+            "nullable": true
+          },
+          "StatusCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "Data": {
+            "$ref": "#/components/schemas/RestrictedLoginDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RestrictedLoginLevel": {
+        "enum": [
+          "Read",
+          "Backup",
+          "Restore"
+        ],
+        "type": "string"
+      },
       "RunAfterCondition": {
         "enum": [
           "Success",
@@ -7048,6 +7163,26 @@
             "type": "string",
             "nullable": true,
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SetRestrictedLoginInputDto": {
+        "type": "object",
+        "properties": {
+          "Password": {
+            "type": "string",
+            "nullable": true
+          },
+          "Level": {
+            "$ref": "#/components/schemas/RestrictedLoginLevel"
+          },
+          "RestoreRoots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false

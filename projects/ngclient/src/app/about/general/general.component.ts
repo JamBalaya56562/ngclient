@@ -9,6 +9,7 @@ import { DuplicatiServer } from '../../core/openapi';
 import { ServerRestartService } from '../../core/services/server-restart.service';
 import { ServerStateService } from '../../core/services/server-state.service';
 import { UpdateInstallService } from '../../core/services/update-install.service';
+import { LoginAccessState } from '../../core/states/login-access.state';
 import { SysinfoState } from '../../core/states/sysinfo.state';
 
 @Component({
@@ -26,6 +27,7 @@ export default class GeneralComponent {
   #dupServer = inject(DuplicatiServer);
   #serverState = inject(ServerStateService);
   #sysinfo = inject(SysinfoState);
+  loginAccess = inject(LoginAccessState);
   updateInstall = inject(UpdateInstallService);
   serverRestart = inject(ServerRestartService);
 

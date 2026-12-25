@@ -1,0 +1,34 @@
+@use '@ship-ui/core/styles/helpers' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: p2r(12);
+  width: 100%;
+}
+
+.levels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: p2r(8);
+}
+
+.hint,
+.error {
+  margin: 0;
+}
+
+.hint {
+  color: var(--base-10);
+}
+
+.error:not(button) {
+  color: var(--error-8);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: p2r(8);
+}

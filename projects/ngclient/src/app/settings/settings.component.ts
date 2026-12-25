@@ -37,6 +37,7 @@ import { LayoutState, ServerTheme, ThemeMode } from '../layout/layout.state';
 import AdvancedOptionsSettingsComponent from './advanced-options-settings/advanced-options-settings.component';
 import { getMcpServerDisableWarning } from './mcp-tokens/mcp-token-settings';
 import { McpTokensComponent } from './mcp-tokens/mcp-tokens.component';
+import { RestrictedLoginComponent } from './restricted-login/restricted-login.component';
 import { RemoteControlComponent } from './remote-control/remote-control.component';
 import { RemoteControlState } from './remote-control/remote-control.state';
 import { PAUSE_SCHEDULE_KEY, ServerSettingsService } from './server-settings.service';
@@ -106,6 +107,7 @@ type TimeTypes = (typeof TIME_OPTIONS)[number]['value'];
     StatusBarComponent,
     RemoteControlComponent,
     McpTokensComponent,
+    RestrictedLoginComponent,
     SslCertificateComponent,
     AdvancedOptionsSettingsComponent,
     ShipButton,
@@ -407,6 +409,7 @@ export default class SettingsComponent {
       .subscribe();
   }
 
+  hasRestrictedLogin = this.#sysinfo.hasRestrictedLogin;
   hasMcpServer = this.#sysinfo.hasMcpServer;
   isMcpServerEnabled = this.#serverSettingsService.isMcpServerEnabled;
   updatingMcpServerState = signal(false);

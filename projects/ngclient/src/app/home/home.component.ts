@@ -31,6 +31,7 @@ import { LastRunErrorPipe, LastRunPipe } from '../core/pipes/last-run.pipe';
 import { RelativeTimePipe } from '../core/pipes/relative-time.pipe';
 import { ServerStateService } from '../core/services/server-state.service';
 import { Backup, BackupsState, OrderBy, TimeType } from '../core/states/backups.state';
+import { LoginAccessState } from '../core/states/login-access.state';
 import { SysinfoState } from '../core/states/sysinfo.state';
 import { RemoteControlState } from '../settings/remote-control/remote-control.state';
 import { BackupActionsDialog } from './backup-actions-dialog/backup-actions-dialog';
@@ -82,6 +83,7 @@ export default class HomeComponent {
   #alertService = inject(ShipAlertService);
   #router = inject(Router);
 
+  loginAccess = inject(LoginAccessState);
   hasEnableDisable = this.#sysinfo.hasBackupEnableDisable;
 
   // The name of the job each job runs after, for the jobs that run after another job
@@ -99,6 +101,7 @@ export default class HomeComponent {
 
   MISSING_BACKUP_NAME = $localize`Backup name missing`;
   startLabel = $localize`Start`;
+  restoreLabel = $localize`Restore`;
   editLabel = $localize`Edit`;
   moreActionsLabel = $localize`More actions`;
   externallyManagedLabel = $localize`Externally managed`;
@@ -207,7 +210,8 @@ export default class HomeComponent {
   #injector = inject(Injector);
 
   #loadGroupSchedules = effect((onCleanup) => {
-    if (!this.groupView() || !this.allGroups().size) return;
+    // Only the full login can use the schedules of the groups
+    if (!this.groupView() || !this.allGroups().size || !this.loginAccess.isFull()) return;
     this.#scheduleRefresh();
     this.groupSchedules.set(null);
     const request = this.#injector
@@ -304,7 +308,7 @@ export default class HomeComponent {
     // The server knows if it is allowed to shut down the computer it runs on, so it is asked each
     // time: the answer can change, such as when another user logs in. A server without the feature,
     // or one that does not answer, gets the dialog without the choice.
-    if (!this.#sysinfo.hasQueueCompletionAction()) {
+    if (!this.#sysinfo.hasQueueCompletionAction() || !this.loginAccess.isFull()) {
       this.#openStartAllDialog(backups, []);
       return;
     }

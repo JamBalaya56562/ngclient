@@ -9,6 +9,7 @@ import { ShipTooltip } from '@ship-ui/core/ship-tooltip';
 import { ServerSettingsService } from '../../../settings/server-settings.service';
 import { DuplicatiServer } from '../../openapi';
 import { ServerStateService } from '../../services/server-state.service';
+import { LoginAccessState } from '../../states/login-access.state';
 import { RelayconfigState } from '../../states/relayconfig.state';
 import { SysinfoState } from '../../states/sysinfo.state';
 import { BackupProgressComponent } from '../backup-progress/backup-progress.component';
@@ -68,8 +69,13 @@ export default class StatusBarComponent {
     defer(() => this.#dupServer.postApiV1TaskByTaskidAbort({ path: { taskid: taskId } })).subscribe();
   }
 
-  isUsingRelay = this.#relayconfigState.relayIsEnabled;
-  hideConsoleConnectionStatus = this.#serverSettings.isConsoleConnectionStatusHidden;
+  loginAccess = inject(LoginAccessState);
+  showConsoleConnectionStatus = computed(
+    () =>
+      this.loginAccess.isFull() &&
+      !this.#relayconfigState.relayIsEnabled() &&
+      !this.#serverSettings.isConsoleConnectionStatusHidden()
+  );
 
   openThrottleSettingsDialog() {
     this.#dialog.open(ThrottleSettingsDialogComponent, {

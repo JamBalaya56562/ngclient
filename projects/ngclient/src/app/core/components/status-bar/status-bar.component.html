@@ -18,7 +18,9 @@
             [class.indeterminate]="progress < 0"
             [value]="progress < 0 ? undefined : progress * 100" />
 
-          @if (isTaskStopping(task.taskId)) {
+          @if (!loginAccess.canBackup()) {
+            <!-- The login can only follow the tasks -->
+          } @else if (isTaskStopping(task.taskId)) {
             <button shButton class="small" i18n (click)="abortTask(task.taskId)">
               <sh-icon>skull</sh-icon>
               Abort
@@ -38,11 +40,11 @@
 
   <div class="current-backup-actions">
     <div class="desktop-actions">
-      @if (!isUsingRelay() && !hideConsoleConnectionStatus()) {
+      @if (showConsoleConnectionStatus()) {
         <app-remote-connectivity-status />
       }
 
-      @if (runningTask() && !hasConcurrentTasks()) {
+      @if (loginAccess.canBackup() && runningTask() && !hasConcurrentTasks()) {
         @if (isStopping()) {
           <button shButton i18n (click)="abort()">
             <sh-icon>skull</sh-icon>
@@ -56,64 +58,72 @@
         }
       }
 
-      <button shButton i18n [class.loading]="isResuming()" (click)="pauseResume()">
-        @if (clientIsRunning()) {
-          <sh-icon>pause</sh-icon>
-          Pause
-        } @else {
-          <sh-icon>play</sh-icon>
-          Resume
-        }
-      </button>
+      @if (loginAccess.canBackup()) {
+        <button shButton i18n [class.loading]="isResuming()" (click)="pauseResume()">
+          @if (clientIsRunning()) {
+            <sh-icon>pause</sh-icon>
+            Pause
+          } @else {
+            <sh-icon>play</sh-icon>
+            Resume
+          }
+        </button>
+      }
 
-      <button
-        shButton
-        [attr.aria-label]="throttleLabel"
-        [shTooltip]="throttleLabel"
-        (click)="openThrottleSettingsDialog()">
-        <sh-icon>speedometer</sh-icon>
-      </button>
+      @if (loginAccess.isFull()) {
+        <button
+          shButton
+          [attr.aria-label]="throttleLabel"
+          [shTooltip]="throttleLabel"
+          (click)="openThrottleSettingsDialog()">
+          <sh-icon>speedometer</sh-icon>
+        </button>
+      }
     </div>
 
     <div class="mobile-actions">
-      <sh-menu>
-        <button shButton type="button" class="small menu-mobile-toggle" aria-label="More options" i18n-aria-label>
-          @if (!isUsingRelay() && !hideConsoleConnectionStatus()) {
-            <app-remote-connectivity-status class="hide-text" [indicatorOnly]="true" />
-          }
-          <sh-icon>dots-three-vertical-bold</sh-icon>
-        </button>
+      @if (loginAccess.canBackup()) {
+        <sh-menu>
+          <button shButton type="button" class="small menu-mobile-toggle" aria-label="More options" i18n-aria-label>
+            @if (showConsoleConnectionStatus()) {
+              <app-remote-connectivity-status class="hide-text" [indicatorOnly]="true" />
+            }
+            <sh-icon>dots-three-vertical-bold</sh-icon>
+          </button>
 
-        <ng-container menu>
-          @if (!isUsingRelay() && !hideConsoleConnectionStatus()) {
-            <app-remote-connectivity-status class="in-menu" />
-          }
+          <ng-container menu>
+            @if (showConsoleConnectionStatus()) {
+              <app-remote-connectivity-status class="in-menu" />
+            }
 
-          @if (hasConcurrentTasks()) {
-            @for (task of taskStatuses(); track task.taskId) {
-              <button (click)="isTaskStopping(task.taskId) ? abortTask(task.taskId) : stopTask(task.taskId)">
-                <sh-icon>{{ isTaskStopping(task.taskId) ? 'skull' : 'stop' }}</sh-icon>
-                {{ isTaskStopping(task.taskId) ? 'Abort' : 'Stop' }} {{ task.name }}
+            @if (hasConcurrentTasks()) {
+              @for (task of taskStatuses(); track task.taskId) {
+                <button (click)="isTaskStopping(task.taskId) ? abortTask(task.taskId) : stopTask(task.taskId)">
+                  <sh-icon>{{ isTaskStopping(task.taskId) ? 'skull' : 'stop' }}</sh-icon>
+                  {{ isTaskStopping(task.taskId) ? 'Abort' : 'Stop' }} {{ task.name }}
+                </button>
+              }
+            } @else if (runningTask()) {
+              <button (click)="isStopping() ? abort() : stop()">
+                <sh-icon>{{ isStopping() ? 'skull' : 'stop' }}</sh-icon>
+                {{ isStopping() ? 'Abort' : 'Stop' }}
               </button>
             }
-          } @else if (runningTask()) {
-            <button (click)="isStopping() ? abort() : stop()">
-              <sh-icon>{{ isStopping() ? 'skull' : 'stop' }}</sh-icon>
-              {{ isStopping() ? 'Abort' : 'Stop' }}
+
+            <button (click)="pauseResume()">
+              <sh-icon>{{ clientIsRunning() ? 'pause' : 'play' }}</sh-icon>
+              {{ clientIsRunning() ? 'Pause' : 'Resume' }}
             </button>
-          }
 
-          <button (click)="pauseResume()">
-            <sh-icon>{{ clientIsRunning() ? 'pause' : 'play' }}</sh-icon>
-            {{ clientIsRunning() ? 'Pause' : 'Resume' }}
-          </button>
-
-          <button (click)="openThrottleSettingsDialog()">
-            <sh-icon>speedometer</sh-icon>
-            Throttle Settings
-          </button>
-        </ng-container>
-      </sh-menu>
+            @if (loginAccess.isFull()) {
+              <button (click)="openThrottleSettingsDialog()">
+                <sh-icon>speedometer</sh-icon>
+                Throttle Settings
+              </button>
+            }
+          </ng-container>
+        </sh-menu>
+      }
     </div>
   </div>
 </div>

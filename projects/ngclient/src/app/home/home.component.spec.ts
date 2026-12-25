@@ -9,6 +9,7 @@ import { DuplicatiServer } from '../core/openapi';
 import { LOCALSTORAGE } from '../core/services/localstorage.token';
 import { ServerStateService } from '../core/services/server-state.service';
 import { BackupsState } from '../core/states/backups.state';
+import { LoginAccessState } from '../core/states/login-access.state';
 import { SysinfoState } from '../core/states/sysinfo.state';
 import { RemoteControlState } from '../settings/remote-control/remote-control.state';
 import HomeComponent from './home.component';
@@ -193,6 +194,27 @@ describe('home start all backups', () => {
     expect(dialog.open).not.toHaveBeenCalled();
     component.startGroup('Archive');
     expect(dupServer.postApiV1BackupByIdStart.mock.calls).toEqual([[{ path: { id: '2' } }], [{ path: { id: '10' } }]]);
+  });
+
+  it('does not ask for the group schedules with a restricted login', () => {
+    const list = vi.fn(() => of([]));
+    const { component } = setup([backup('1', true, ['Archive'])]);
+    vi.spyOn(TestBed.inject(GroupSchedulesService), 'list').mockImplementation(list);
+    const isFull = signal(false);
+    Object.assign(TestBed.inject(LoginAccessState), { isFull });
+
+    component.viewMode.set('groups');
+    TestBed.tick();
+    expect(list).not.toHaveBeenCalled();
+    expect(component.groupSchedules()).toBeNull();
+    expect(component.groupedBackups().groups.get('Archive')).toHaveLength(1);
+
+    isFull.set(true);
+    component.viewMode.set('list');
+    TestBed.tick();
+    component.viewMode.set('groups');
+    TestBed.tick();
+    expect(list).toHaveBeenCalledOnce();
   });
 
   it('leaves out every backup with a running task when the server runs more than one at a time', () => {
