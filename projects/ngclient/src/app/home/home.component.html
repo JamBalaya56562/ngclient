@@ -2,29 +2,33 @@
 
 <section appPreserveListFocus>
   <header>
-    <sh-card appKeyboardAction role="link" class="type-a actionable" [routerLink]="['/add-backup']">
-      <img src="assets/images/backup.png" alt="" width="48px" />
-      <div class="text">
-        <h3 i18n>Backups</h3>
-        <p i18n>Keep your data safe at your chosen destination.</p>
-      </div>
-      <button type="button" tabindex="-1" shButton i18n>
-        Create
-        <sh-icon>plus</sh-icon>
-      </button>
-    </sh-card>
+    @if (loginAccess.isFull()) {
+      <sh-card appKeyboardAction role="link" class="type-a actionable" [routerLink]="['/add-backup']">
+        <img src="assets/images/backup.png" alt="" width="48px" />
+        <div class="text">
+          <h3 i18n>Backups</h3>
+          <p i18n>Keep your data safe at your chosen destination.</p>
+        </div>
+        <button type="button" tabindex="-1" shButton i18n>
+          Create
+          <sh-icon>plus</sh-icon>
+        </button>
+      </sh-card>
+    }
 
-    <sh-card appKeyboardAction role="link" class="type-a actionable" [routerLink]="['/restore']">
-      <img src="assets/images/restore.png" alt="" width="48px" />
-      <div class="text">
-        <h3 i18n>Restores</h3>
-        <p i18n>Recover your files from any backup set.</p>
-      </div>
-      <button type="button" tabindex="-1" shButton i18n>
-        Start
-        <sh-icon>arrow-right</sh-icon>
-      </button>
-    </sh-card>
+    @if (loginAccess.canRestore()) {
+      <sh-card appKeyboardAction role="link" class="type-a actionable" [routerLink]="['/restore']">
+        <img src="assets/images/restore.png" alt="" width="48px" />
+        <div class="text">
+          <h3 i18n>Restores</h3>
+          <p i18n>Recover your files from any backup set.</p>
+        </div>
+        <button type="button" tabindex="-1" shButton i18n>
+          Start
+          <sh-icon>arrow-right</sh-icon>
+        </button>
+      </sh-card>
+    }
   </header>
 
   <div class="content">
@@ -33,7 +37,7 @@
 
       @if (backups().length > 0) {
         <div class="actions">
-          @if (backups().length > 1) {
+          @if (backups().length > 1 && loginAccess.canBackup()) {
             <button
               type="button"
               class="small"
@@ -145,21 +149,23 @@
             </ng-container>
           }
         </sh-alert>
-        <button
-          type="button"
-          class="small"
-          shButton
-          [class.loading]="cancellingQueueCompletionAction()"
-          [disabled]="cancellingQueueCompletionAction()"
-          (click)="cancelQueueCompletionAction()">
-          @if (queueCompletionAction() === 'Reboot') {
-            <ng-container i18n>Cancel restart</ng-container>
-          } @else if (queueCompletionAction() === 'RunScript') {
-            <ng-container i18n>Cancel script</ng-container>
-          } @else {
-            <ng-container i18n>Cancel shutdown</ng-container>
-          }
-        </button>
+        @if (loginAccess.isFull()) {
+          <button
+            type="button"
+            class="small"
+            shButton
+            [class.loading]="cancellingQueueCompletionAction()"
+            [disabled]="cancellingQueueCompletionAction()"
+            (click)="cancelQueueCompletionAction()">
+            @if (queueCompletionAction() === 'Reboot') {
+              <ng-container i18n>Cancel restart</ng-container>
+            } @else if (queueCompletionAction() === 'RunScript') {
+              <ng-container i18n>Cancel script</ng-container>
+            } @else {
+              <ng-container i18n>Cancel shutdown</ng-container>
+            }
+          </button>
+        }
       </div>
     }
 
@@ -195,16 +201,18 @@
                       Edit schedule ({{ schedule.Time | relativeTime: true }})
                     </button>
                   }
-                  <button
-                    shButton
-                    class="small"
-                    type="button"
-                    [disabled]="startingAllBackups() || !groupIds(tag).length"
-                    (click)="startGroup(tag)"
-                    i18n>
-                    <sh-icon>play-circle</sh-icon>
-                    Run group
-                  </button>
+                  @if (loginAccess.canBackup()) {
+                    <button
+                      shButton
+                      class="small"
+                      type="button"
+                      [disabled]="startingAllBackups() || !groupIds(tag).length"
+                      (click)="startGroup(tag)"
+                      i18n>
+                      <sh-icon>play-circle</sh-icon>
+                      Run group
+                    </button>
+                  }
                 </span>
               </summary>
               <div class="backup-group-items">
@@ -250,10 +258,12 @@
             <div class="no-backups" i18n>
               No backups found
 
-              <button shButton class="primary raised" [routerLink]="['/backup/new']">
-                Click to create one now
-                <sh-icon>plus</sh-icon>
-              </button>
+              @if (loginAccess.isFull()) {
+                <button shButton class="primary raised" [routerLink]="['/backup/new']">
+                  Click to create one now
+                  <sh-icon>plus</sh-icon>
+                </button>
+              }
             </div>
           }
         </div>
@@ -293,7 +303,9 @@
               <ng-container *ngTemplateOutlet="sortIcons" />
             </th>
             <th i18n>Version</th>
-            <th class="job-details-actions" scope="col" i18n>Actions</th>
+            @if (loginAccess.canBackup()) {
+              <th class="job-details-actions" scope="col" i18n>Actions</th>
+            }
           </tr>
 
           @for (backup of filteredBackups(); track backup.Backup.ID ?? backup) {
@@ -408,9 +420,11 @@
                 }
               </td>
 
-              <td class="job-details-actions">
-                <ng-container *ngTemplateOutlet="actions; context: { $implicit: backup }"></ng-container>
-              </td>
+              @if (loginAccess.canBackup()) {
+                <td class="job-details-actions">
+                  <ng-container *ngTemplateOutlet="actions; context: { $implicit: backup }"></ng-container>
+                </td>
+              }
             </tr>
           }
         </sh-table>
@@ -428,7 +442,7 @@
 </section>
 
 <ng-template #backupCard let-backup>
-  @if (backup.Backup.ExternalID) {
+  @if (backup.Backup.ExternalID && loginAccess.isFull()) {
     <div class="backup externaly-managed" [class.disabled]="isDisabled(backup)">
       <div class="text">
         <h3>
@@ -588,7 +602,11 @@
           </sh-chip>
         } @else {
           @let versions = getBackupVersionCount(backup);
-          @if (versions > 0) {
+          @if (versions > 0 && !loginAccess.canRestore()) {
+            <sh-chip class="simple success" i18n>
+              {versions, plural, =1 {1 Version} other {{{ versions }} Versions}}
+            </sh-chip>
+          } @else if (versions > 0) {
             <a
               class="versions-link"
               [routerLink]="['/restore', backup.Backup.ID]"
@@ -631,7 +649,9 @@
 </ng-template>
 
 <ng-template #actions let-backup>
-  @if (isRunning(backup.Backup.ID)) {
+  @if (!loginAccess.canBackup()) {
+    <!-- The login can only look at the backups -->
+  } @else if (isRunning(backup.Backup.ID)) {
     @let compact = viewMode() === 'details';
     @if (isStopping(backup.Backup.ID)) {
       <button
@@ -689,7 +709,18 @@
       }
     </button>
 
-    @if (backup.Backup.ExternalID) {
+    @if (!loginAccess.isFull()) {
+      @if (loginAccess.canRestore() && getBackupVersionCount(backup) > 0) {
+        <button
+          type="button"
+          shButton
+          [shTooltip]="restoreLabel"
+          [attr.aria-label]="restoreLabel"
+          [routerLink]="['/restore', backup.Backup.ID]">
+          <sh-icon>clock-counter-clockwise</sh-icon>
+        </button>
+      }
+    } @else if (backup.Backup.ExternalID) {
       <span [shTooltip]="externallyManagedLabel">
         <button type="button" shButton [attr.aria-label]="externallyManagedLabel" [disabled]="true">
           <sh-icon>pencil-simple</sh-icon>
@@ -706,7 +737,9 @@
       </button>
     }
 
-    <ng-container *ngTemplateOutlet="menu; context: { $implicit: backup }"></ng-container>
+    @if (loginAccess.isFull()) {
+      <ng-container *ngTemplateOutlet="menu; context: { $implicit: backup }"></ng-container>
+    }
   }
 </ng-template>
 

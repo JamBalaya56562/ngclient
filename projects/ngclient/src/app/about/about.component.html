@@ -8,11 +8,13 @@
       <a tab value="/about/changelog" routerLink="/about/changelog" routerLinkActive="active" i18n>Changelog</a>
       <a tab value="/about/libraries" routerLink="/about/libraries" routerLinkActive="active" i18n>Libraries</a>
       <a tab value="/about/system-info" routerLink="/about/system-info" routerLinkActive="active" i18n>System info</a>
-      <a tab value="/about/server-settings" routerLink="/about/server-settings" routerLinkActive="active" i18n>
-        Server settings
-      </a>
-      <a tab value="/about/logs" routerLink="/about/logs" routerLinkActive="active" i18n>Logs</a>
-      <a tab value="/about/crashlogs" routerLink="/about/crashlogs" routerLinkActive="active" i18n>Crash log</a>
+      @if (loginAccess.isFull()) {
+        <a tab value="/about/server-settings" routerLink="/about/server-settings" routerLinkActive="active" i18n>
+          Server settings
+        </a>
+        <a tab value="/about/logs" routerLink="/about/logs" routerLinkActive="active" i18n>Logs</a>
+        <a tab value="/about/crashlogs" routerLink="/about/crashlogs" routerLinkActive="active" i18n>Crash log</a>
+      }
     </div>
   </sh-tabs>
 

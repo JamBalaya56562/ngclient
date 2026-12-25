@@ -295,6 +295,9 @@ export class SysinfoState {
     return apiExtensions.includes('v2:mcp:server');
   });
 
+  /** The server can have a second password, for a login that can not see or change the setup */
+  hasRestrictedLogin = computed(() => (this.systemInfo()?.APIExtensions ?? []).includes('v2:restricted-login'));
+
   hasSyncMode = computed(() => {
     const apiExtensions = this.systemInfo()?.APIExtensions ?? [];
     return apiExtensions.includes('v1:backup:sync-mode');

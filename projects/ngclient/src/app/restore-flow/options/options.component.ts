@@ -18,6 +18,7 @@ import { TargetUrlDialog } from '../../backup/source-data/target-url-dialog/targ
 import { ConfirmDialogComponent } from '../../core/components/confirm-dialog/confirm-dialog.component';
 import FileTreeComponent from '../../core/components/file-tree/file-tree.component';
 import ToggleCardComponent from '../../core/components/toggle-card/toggle-card.component';
+import { LoginAccessState } from '../../core/states/login-access.state';
 import { SysinfoState } from '../../core/states/sysinfo.state';
 import { secondaryDestinationName } from '../../restore/secondary-destination-name';
 import { RestoreFlowState } from '../restore-flow.state';
@@ -105,6 +106,10 @@ export default class OptionsComponent {
   #sysinfoState = inject(SysinfoState);
   #dialog = inject(ShipDialogService);
 
+  loginAccess = inject(LoginAccessState);
+  /** The restricted login can only restore to a folder below the ones it is given */
+  canPickFolder = computed(() => this.loginAccess.isFull() || this.loginAccess.restoreRoots().length > 0);
+
   optionsForm = this.#restoreFlowState.optionsForm;
   handleExistingField = compatForm(signal({ handleExisting: this.optionsForm.controls.handleExisting })).handleExisting;
   restoreFromField = compatForm(signal({ restoreFrom: this.optionsForm.controls.restoreFrom })).restoreFrom;
@@ -157,8 +162,10 @@ export default class OptionsComponent {
       supportsSkipExistingFiles(this.#sysinfoState.systemInfo())
   );
   canRestoreToDownload = this.#sysinfoState.hasRestoreDownload;
-  /** Whether the server can restore files directly to a storage destination */
-  canRestoreToStorage = computed(() => !this.isSync() && this.#sysinfoState.storageRestoreModules().length > 0);
+  /** Whether files can be restored directly to a storage destination, which needs the full login */
+  canRestoreToStorage = computed(
+    () => this.loginAccess.isFull() && !this.isSync() && this.#sysinfoState.storageRestoreModules().length > 0
+  );
   isStorageTarget = computed(() => this.optionsFormSignal()?.restoreFrom === 'storage');
   storageTargetUrl = signal<string | null>(null);
   /** Where the files go, without the credentials */
@@ -454,6 +461,17 @@ export default class OptionsComponent {
       this.optionsForm.controls.restoreFrom.setValue('original');
       this.optionsForm.controls.handleExisting.setValue('saveTimestamp');
     }
+  });
+
+  // The restricted login can not browse folders, so it starts from the first one it is given
+  #restoreFrom = computed(() => this.optionsFormSignal()?.restoreFrom);
+  #suggestRestoreRootEffect = effect(() => {
+    const root = this.loginAccess.restoreRoots()[0];
+    if (this.loginAccess.isFull() || !root) return;
+
+    const path = this.optionsForm.controls.restoreFromPath;
+    if (this.#restoreFrom() !== 'pickLocation') path.setValue('');
+    else if (path.value.trim() === '') path.setValue(root);
   });
 
   submit() {

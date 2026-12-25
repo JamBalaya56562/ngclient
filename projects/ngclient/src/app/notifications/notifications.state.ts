@@ -4,6 +4,7 @@ import { StatusBarState } from '../core/components/status-bar/status-bar.state';
 import { DuplicatiServer, NotificationDto } from '../core/openapi';
 import { ServerStateService } from '../core/services/server-state.service';
 import { ServerStatusWebSocketService } from '../core/services/server-status-websocket.service';
+import { LoginAccessState } from '../core/states/login-access.state';
 import { SysinfoState } from '../core/states/sysinfo.state';
 
 @Injectable({
@@ -15,6 +16,7 @@ export class NotificationsState {
   #serverState = inject(ServerStateService);
   #sysinfo = inject(SysinfoState);
   #wsService = inject(ServerStatusWebSocketService);
+  #loginAccess = inject(LoginAccessState);
 
   serverState = this.#statusBarState.serverState;
 
@@ -29,7 +31,9 @@ export class NotificationsState {
   #lastNotificationEventId = -1;
   #notificationStream = signal<NotificationDto[]>([]);
 
-  notifications = this.#notificationStream.asReadonly();
+  // The restricted login can not remove notifications for everyone, so they are only hidden in this window
+  #hiddenIds = signal<ReadonlySet<number>>(new Set());
+  notifications = computed(() => this.#notificationStream().filter((x) => !this.#hiddenIds().has(x.ID ?? -1)));
   pendingRefresh = false;
 
   constructor() {
@@ -101,7 +105,16 @@ export class NotificationsState {
       .subscribe();
   }
 
+  #hide(notifications: NotificationDto[]) {
+    this.#hiddenIds.update((ids) => new Set([...ids, ...notifications.map((x) => x.ID ?? -1)]));
+  }
+
   deleteNotification(notificationIndex: number) {
+    if (!this.#loginAccess.isFull()) {
+      this.#hide([this.notifications()[notificationIndex]]);
+      return;
+    }
+
     const notifications = this.#notificationStream();
     const notification = notifications[notificationIndex];
 
@@ -123,6 +136,11 @@ export class NotificationsState {
   }
 
   deleteAllNotifications() {
+    if (!this.#loginAccess.isFull()) {
+      this.#hide(this.notifications());
+      return;
+    }
+
     const notifications = this.#notificationStream();
 
     this.#notificationStream.set([]);

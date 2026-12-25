@@ -16,6 +16,7 @@ import { GetApiV1ServersettingsResponse } from '../core/openapi';
 import { AppAuthState } from '../core/states/app-auth.state';
 import { BackupsState } from '../core/states/backups.state';
 import { IdleLogoutState } from '../core/states/idle-logout.state';
+import { LoginAccessState } from '../core/states/login-access.state';
 import { RelayconfigState } from '../core/states/relayconfig.state';
 import { SysinfoState } from '../core/states/sysinfo.state';
 import { NotificationsState } from '../notifications/notifications.state';
@@ -62,6 +63,7 @@ export default class LayoutComponent {
   #idleLogout = inject(IdleLogoutState);
   #destroyRef = inject(DestroyRef);
 
+  loginAccess = inject(LoginAccessState);
   relayIsEnabled = this.#relayConfigState.relayIsEnabled;
   themeMode = this.#layoutState.themeMode;
   themeOptions = THEME_OPTIONS;

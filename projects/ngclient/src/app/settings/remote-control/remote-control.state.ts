@@ -11,6 +11,7 @@ import { DuplicatiServer, RemoteControlStatusOutput } from '../../core/openapi';
 import { WINDOW } from '../../core/providers/window';
 import { ServerStateService } from '../../core/services/server-state.service';
 import { ServerStatusWebSocketService } from '../../core/services/server-status-websocket.service';
+import { LoginAccessState } from '../../core/states/login-access.state';
 import { RelayconfigState } from '../../core/states/relayconfig.state';
 import { SysinfoState } from '../../core/states/sysinfo.state';
 import { ServerSettingsService } from '../server-settings.service';
@@ -41,8 +42,10 @@ export class RemoteControlState {
   #serverSettings = inject(ServerSettingsService);
   #relayconfigState = inject(RelayconfigState);
 
+  #loginAccess = inject(LoginAccessState);
+
   constructor() {
-    this.#wsService.subscribe('remotecontrol');
+    if (this.#loginAccess.isFull()) this.#wsService.subscribe('remotecontrol');
   }
 
   repeatRegisterTimer: Timeout | null = null;
@@ -221,7 +224,7 @@ export class RemoteControlState {
   }
 
   refreshRemoteControlStatus() {
-    if (this.#usingWebsocket()) return;
+    if (this.#usingWebsocket() || !this.#loginAccess.isFull()) return;
     if (!this.#serverState.isConnectionMethodSet()) {
       this.pendingRefresh = true;
       return;

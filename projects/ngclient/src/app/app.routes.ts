@@ -1,10 +1,12 @@
 import { inject, Injector } from '@angular/core';
 import { Router, Routes } from '@angular/router';
-import { map, of, switchMap, zip } from 'rxjs';
+import { map, Observable, of, switchMap, zip } from 'rxjs';
+import { LoginAccessGuard } from './core/guards/login-access.guard';
 import { RestoreJobGuard, SyncRestoreGuard } from './core/guards/restore-job.guard';
 import { StatusBarState } from './core/components/status-bar/status-bar.state';
 import { LOCALSTORAGE } from './core/services/localstorage.token';
 import { AppAuthState } from './core/states/app-auth.state';
+import { LoginAccessState } from './core/states/login-access.state';
 import { RelayconfigState } from './core/states/relayconfig.state';
 import { SysinfoState } from './core/states/sysinfo.state';
 import { WebModulesState } from './core/states/webmodules.state';
@@ -45,15 +47,28 @@ export const PreloadGuard = () => {
 
   // NOTE - The injects are happning twice because we use toSignal inside so
   // when injected they fire requests this is why they cant be combined
-  const zipArr = [
-    injector.get(SysinfoState).preload(true),
-    injector.get(SysinfoState).preloadFilterGroups(true),
-    injector.get(WebModulesState).preload(true),
-  ];
+  const preload = () => {
+    const requests: (Observable<unknown> | void)[] = [injector.get(SysinfoState).preload(true)];
+    // The rest is only used on pages the restricted login does not have, and is refused for it
+    if (injector.get(LoginAccessState).isFull()) {
+      requests.push(injector.get(SysinfoState).preloadFilterGroups(true), injector.get(WebModulesState).preload(true));
+    }
 
-  if (relayconfigState.configLoaded === null) return zip(zipArr).pipe(map(() => defaultConnectionMethod));
+    return zip(requests);
+  };
 
-  return relayconfigState.configLoaded?.pipe(switchMap(() => zip(zipArr)));
+  if (relayconfigState.configLoaded === null) {
+    return injector
+      .get(LoginAccessState)
+      .load()
+      .pipe(
+        switchMap(() => preload()),
+        map(() => defaultConnectionMethod)
+      );
+  }
+
+  // The console is not limited by the restricted login
+  return relayconfigState.configLoaded?.pipe(switchMap(() => preload()));
 };
 
 export const WelcomeGuard = () => {
@@ -114,6 +129,7 @@ export const routes: Routes = [
             path: '',
             // If in iframe wait for relay...
             canActivate: [PreloadGuard, WelcomeGuard, LanguageGuard],
+            canActivateChild: [LoginAccessGuard],
             children: [
               {
                 path: 'welcome',

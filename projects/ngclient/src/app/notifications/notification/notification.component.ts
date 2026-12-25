@@ -10,6 +10,7 @@ import { parseHttpUrl } from '../../core/functions/safe-url';
 import { DuplicatiServer, NotificationType } from '../../core/openapi';
 import { UpdateInstallService } from '../../core/services/update-install.service';
 import { AppAuthState } from '../../core/states/app-auth.state';
+import { LoginAccessState } from '../../core/states/login-access.state';
 import { getApiBase } from '../../core/utils/proxy-config.util';
 import { ExtendedNotificationDto } from '../notifications.component';
 import { NotificationsState } from '../notifications.state';
@@ -37,6 +38,7 @@ export class NotificationComponent {
   #auth = inject(AppAuthState);
   #generatedDownloadLink = signal<string | null>(null);
 
+  loginAccess = inject(LoginAccessState);
   updateInstall = inject(UpdateInstallService);
 
   serverState = this.#notificationState.serverState;

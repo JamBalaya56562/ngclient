@@ -24,15 +24,15 @@
     }
 
     <div class="sub-actions">
-      @if (_notification.Message?.includes('please run repair')) {
+      @if (loginAccess.isFull() && _notification.Message?.includes('please run repair')) {
         <button shButton class="small outlined" (click)="doRepair(_notification.BackupID!)" i18n>Repair</button>
       }
 
-      @if (_notification.Action?.startsWith('bug-report:created:') && !downloadLink()) {
+      @if (loginAccess.isFull() && _notification.Action?.startsWith('bug-report:created:') && !downloadLink()) {
         <button shButton class="small outlined" (click)="doDownloadBugreport(_notification)" i18n>Download</button>
       }
 
-      @if (_notification.Action?.startsWith('restore:download:') && !downloadLink()) {
+      @if (loginAccess.canRestore() && _notification.Action?.startsWith('restore:download:') && !downloadLink()) {
         <button shButton class="small outlined" (click)="doDownloadRestore(_notification)" i18n>Download</button>
       }
 
@@ -49,11 +49,11 @@
             <span>{{ updateInstall.stateLabel() }}</span>
           }
 
-          @if (updateInstall.canInstall()) {
+          @if (loginAccess.isFull() && updateInstall.canInstall()) {
             <button shButton class="small primary raised" (click)="updateInstall.install()" i18n>Install</button>
           }
 
-          @if (updateInstall.canCancel()) {
+          @if (loginAccess.isFull() && updateInstall.canCancel()) {
             <button shButton class="small outlined" (click)="updateInstall.cancel()" i18n>Cancel update</button>
           }
 
@@ -61,7 +61,7 @@
         </div>
       }
 
-      @if (_notification.Action === 'backup:show-log') {
+      @if (loginAccess.isFull() && _notification.Action === 'backup:show-log') {
         <button shButton class="small outlined" (click)="doShowLog(_notification.BackupID!)" i18n>Show Log</button>
       }
 

@@ -661,6 +661,27 @@ export type McpTokenDtoArrayResponseEnvelope = {
 
 export type McpTokenLevel = 'Read' | 'Backup' | 'Restore';
 
+export type RestrictedLoginLevel = 'Read' | 'Backup' | 'Restore';
+
+export type RestrictedLoginDto = {
+    Enabled?: boolean;
+    Level?: RestrictedLoginLevel;
+    RestoreRoots?: Array<string> | null;
+};
+
+export type RestrictedLoginDtoResponseEnvelope = {
+    Success: boolean;
+    Error: string | null;
+    StatusCode: string | null;
+    Data?: RestrictedLoginDto;
+};
+
+export type SetRestrictedLoginInputDto = {
+    Password?: string | null;
+    Level?: RestrictedLoginLevel;
+    RestoreRoots?: Array<string> | null;
+};
+
 export type NotificationDto = {
     ID: number;
     Type: NotificationType;
@@ -3573,3 +3594,51 @@ export type GetApiV1WebmodulesResponses = {
 };
 
 export type GetApiV1WebmodulesResponse = GetApiV1WebmodulesResponses[keyof GetApiV1WebmodulesResponses];
+
+export type GetApiV2RestrictedLoginData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v2/restricted-login';
+};
+
+export type GetApiV2RestrictedLoginResponses = {
+    /**
+     * OK
+     */
+    200: RestrictedLoginDtoResponseEnvelope;
+};
+
+export type GetApiV2RestrictedLoginResponse = GetApiV2RestrictedLoginResponses[keyof GetApiV2RestrictedLoginResponses];
+
+export type PutApiV2RestrictedLoginData = {
+    body: SetRestrictedLoginInputDto;
+    path?: never;
+    query?: never;
+    url: '/api/v2/restricted-login';
+};
+
+export type PutApiV2RestrictedLoginResponses = {
+    /**
+     * OK
+     */
+    200: RestrictedLoginDtoResponseEnvelope;
+};
+
+export type PutApiV2RestrictedLoginResponse = PutApiV2RestrictedLoginResponses[keyof PutApiV2RestrictedLoginResponses];
+
+export type DeleteApiV2RestrictedLoginData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v2/restricted-login';
+};
+
+export type DeleteApiV2RestrictedLoginResponses = {
+    /**
+     * OK
+     */
+    200: ObjectResponseEnvelope;
+};
+
+export type DeleteApiV2RestrictedLoginResponse = DeleteApiV2RestrictedLoginResponses[keyof DeleteApiV2RestrictedLoginResponses];

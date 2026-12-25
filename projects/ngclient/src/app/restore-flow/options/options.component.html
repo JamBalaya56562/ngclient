@@ -25,6 +25,34 @@
   }
 </ng-template>
 
+<ng-template #pickFolder>
+  @if (loginAccess.isFull()) {
+    <app-file-tree
+      [disabled]="optionsFormSignal()?.restoreFrom !== 'pickLocation'"
+      [enableCreateFolder]="true"
+      [resolvePaths]="true">
+      <label for="path">Path</label>
+      <input type="text" id="path" [formField]="targetFields.restoreFromPath" />
+    </app-file-tree>
+  } @else if (canPickFolder()) {
+    <sh-form-field>
+      <label for="path" i18n>Folder path</label>
+      <input type="text" id="path" [formField]="targetFields.restoreFromPath" />
+    </sh-form-field>
+
+    <div class="restore-roots">
+      <p i18n>This login can restore to these folders, and to folders in them:</p>
+      <ul>
+        @for (folder of loginAccess.restoreRoots(); track folder) {
+          <li>{{ folder }}</li>
+        }
+      </ul>
+    </div>
+  } @else {
+    <p class="restore-roots" i18n>This login has no folder it can restore to.</p>
+  }
+</ng-template>
+
 <form [formGroup]="optionsForm" #formRef (submit)="submit()">
   <h3 class="title-30" i18n>Restore options</h3>
 
@@ -32,7 +60,9 @@
     <ng-container title i18n>Where do you want to restore files to?</ng-container>
 
     @if (extendedDataType() !== null) {
-      @if (extendedDataType() === 'o365') {
+      @if (!loginAccess.isFull()) {
+        <!-- The login can only restore to the folders it is given -->
+      } @else if (extendedDataType() === 'o365') {
         <sh-radio class="raised primary" i18n>
           Same Microsoft 365 Tenant
           <input type="radio" value="same-custom" [formField]="restoreFromField" />
@@ -131,13 +161,7 @@
       </sh-radio>
 
       @if (optionsFormSignal()?.restoreFrom === 'pickLocation') {
-        <app-file-tree
-          [disabled]="optionsFormSignal()?.restoreFrom !== 'pickLocation'"
-          [enableCreateFolder]="true"
-          [resolvePaths]="true">
-          <label for="path">Path</label>
-          <input type="text" id="path" [formField]="targetFields.restoreFromPath" />
-        </app-file-tree>
+        <ng-container [ngTemplateOutlet]="pickFolder" />
       }
 
       @if (showCustomRemoteRestoreTree()) {
@@ -267,18 +291,16 @@
         <input type="radio" value="original" [formField]="restoreFromField" />
       </sh-radio>
 
-      <sh-radio class="raised primary" i18n>
-        Pick location
-        <input type="radio" value="pickLocation" [formField]="restoreFromField" />
-      </sh-radio>
+      @if (canPickFolder()) {
+        <sh-radio class="raised primary" i18n>
+          Pick location
+          <input type="radio" value="pickLocation" [formField]="restoreFromField" />
+        </sh-radio>
+      }
 
-      <app-file-tree
-        [disabled]="optionsFormSignal()?.restoreFrom !== 'pickLocation'"
-        [enableCreateFolder]="true"
-        [resolvePaths]="true">
-        <label for="path">Path</label>
-        <input type="text" id="path" [formField]="targetFields.restoreFromPath" />
-      </app-file-tree>
+      @if (loginAccess.isFull() || optionsFormSignal()?.restoreFrom === 'pickLocation') {
+        <ng-container [ngTemplateOutlet]="pickFolder" />
+      }
 
       @if (canRestoreToStorage()) {
         <sh-radio class="raised primary" i18n>
@@ -499,7 +521,7 @@
     <ng-container [ngTemplateOutlet]="restoreSourceCard" />
   }
 
-  @if (hasRestoreOptions() && !isSync()) {
+  @if (hasRestoreOptions() && !isSync() && loginAccess.isFull()) {
     <app-toggle-card>
       <ng-container title i18n>Advanced options</ng-container>
 
@@ -516,7 +538,13 @@
       Go back
     </a>
 
-    <button shButton [class.loading]="isSubmitting()" class="raised primary" type="submit" i18n>
+    <button
+      shButton
+      [class.loading]="isSubmitting()"
+      [disabled]="!canPickFolder() && optionsFormSignal()?.restoreFrom === 'pickLocation'"
+      class="raised primary"
+      type="submit"
+      i18n>
       <sh-icon>arrow-right</sh-icon>
       Submit
     </button>

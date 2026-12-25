@@ -24,6 +24,7 @@ import { TestState } from '../backup/source-data/target-url-dialog/test-url/test
 import { ConfirmDialogComponent } from '../core/components/confirm-dialog/confirm-dialog.component';
 import { DuplicatiServer, GetBackupResultDto, ListFilesetsResponseDto, SettingInputDto } from '../core/openapi';
 import { ServerStateService } from '../core/services/server-state.service';
+import { LoginAccessState } from '../core/states/login-access.state';
 import { SysinfoState } from '../core/states/sysinfo.state';
 import { RestoreDraftsState } from '../restore/restore-drafts.state';
 import { ServerSettingsService } from '../settings/server-settings.service';
@@ -60,6 +61,7 @@ export class RestoreFlowState implements OnDestroy {
   #dupServer = inject(DuplicatiServer);
   #serverSettings = inject(ServerSettingsService);
   #restoreDrafts = inject(RestoreDraftsState);
+  #loginAccess = inject(LoginAccessState);
   // Resolved when a recreate is waited on, as it brings the server status connection along
   #injector = inject(Injector);
   #restoreOptionsInitializedForBackupId: string | null = null;
@@ -73,7 +75,7 @@ export class RestoreFlowState implements OnDestroy {
   /** The secondary destinations the restore can read from instead of the primary destination */
   secondaryDestinations = computed(() => {
     const backup = this.backup()?.Backup;
-    if (!backup || backup.IsTemporary || this.isSync()) return [];
+    if (!backup || backup.IsTemporary || this.isSync() || !this.#loginAccess.isFull()) return [];
     return (backup.AdditionalTargetURLs ?? []).filter((x) => x.UrlKey);
   });
   destinationTargetUrl = signal<string | null>(null);
@@ -114,7 +116,9 @@ export class RestoreFlowState implements OnDestroy {
     return files.some((x) => x.toLowerCase().startsWith(this.#hyperVRoot));
   });
 
-  canRegisterRestoredItems = computed(() => this.#sysinfo.hasRegisterRestoredItems() && this.hasHyperVItemsSelected());
+  canRegisterRestoredItems = computed(
+    () => this.#loginAccess.isFull() && this.#sysinfo.hasRegisterRestoredItems() && this.hasHyperVItemsSelected()
+  );
 
   #initializeRestoreOptions = effect(() => {
     const backupId = this.backupId();
@@ -493,6 +497,14 @@ export class RestoreFlowState implements OnDestroy {
 
   /** A saved job without its local database, such as one imported on a new machine, can recreate it or restore without it */
   #askRecreateOrRestoreDirectly(id: string) {
+    // The restricted login can do neither
+    if (!this.#loginAccess.isFull()) {
+      this.showErrorDialog(
+        $localize`The local database for this backup is missing. It has to be recreated with the full login before files can be restored.`
+      );
+      return;
+    }
+
     this.#dialog.open(ConfirmDialogComponent, {
       data: {
         title: $localize`Missing Local Database`,
